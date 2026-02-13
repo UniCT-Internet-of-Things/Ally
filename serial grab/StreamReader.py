@@ -21,3 +21,5 @@ class StreamReader:
             print("unable to read serial")
             return -1
         return reading.decode("utf-8")
+    
+    #prova commit...

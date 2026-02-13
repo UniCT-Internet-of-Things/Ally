@@ -24,3 +24,5 @@ STEP
 1.  configurazione schede
 2. ancora per la triangolazione
 3. tiny lm nelle ancore per pulire il dato
+
+prova

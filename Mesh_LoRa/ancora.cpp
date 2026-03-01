@@ -61,7 +61,7 @@ void loop() {
         // Aggiorna lo schermo se arrivano messaggi
         handleLoraDisplay();
 
-        // Invia un numero random ogni 5 secondi per simulare i valori di distanza
+        // Invia un numero random ogni 5 secondi
         if (runEvery(5000)) {
             int valore_casuale = random(0, 101);
             String payload = String(valore_casuale);

@@ -1,16 +1,28 @@
-#include "Tag.h"
+#include "BLETag.h"
 #include <Arduino.h>
-// put function declarations here:
-int myFunction(int, int);
-
+BLETag tag;
+TaskHandle_t TagHandle;
+TaskHandle_t ClientHandle;
+void TagDaemonWrapper(void *param) {
+  while (tag.GetEnum() != OPERATIONAL) {
+    BLETag::Daemon(tag);
+    vTaskDelay(1000 / portTICK_PERIOD_MS);
+  }
+  vTaskDelete(TagHandle);
+}
+void ClientDaemonWrapper(void *param) {
+  while (tag.GetEnum() != OPERATIONAL) {
+    ConfigClient::Daemon(tag.GetClient());
+    vTaskDelay(500 / portTICK_PERIOD_MS);
+  }
+  vTaskDelete(ClientHandle);
+}
 void setup() {
-  // put your setup code here, to run once:
-  int result = myFunction(2, 3);
+  Serial.begin(115200);
+  tag.Setup();
+  xTaskCreate(TagDaemonWrapper, "TagDaemon", 2048, NULL, 2, &TagHandle);
+  xTaskCreate(ClientDaemonWrapper, "ClientDaemon", 2048, NULL, 2,
+              &ClientHandle);
 }
 
-void loop() {
-  // put your main code here, to run repeatedly:
-}
-
-// put function definitions here:
-int myFunction(int x, int y) { return x + y; }
+void loop() {}

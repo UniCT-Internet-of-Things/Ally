@@ -5,8 +5,10 @@
 #include <iot_board.h>
 
 // Variabili globali accessibili da BleManager e main
-extern uint16_t localAddress;
-extern uint16_t destination;
+extern byte localAddress;
+extern byte destination;
+extern byte room;
+
 extern int count_sent;
 extern bool display_need_update;
 

@@ -1,10 +1,19 @@
 #include "LoraManager.h"
 
-uint16_t localAddress = 0x00; // Verranno sovrascritti dal BLE
-uint16_t destination = 0x00; 
+// Variabili per gli indirizzi e le stanze 
+byte localAddress = 0x00; 
+byte destination = 0x00; 
+byte room = 0x00;
+
 int count_sent = 0;
 int count = 0;
+
+// Variabili per aggiornamento display
 bool display_need_update = false;
+byte disp_sender = 0;
+byte disp_room = 0;
+String disp_msg = "";
+int disp_rssi = 0;
 
 void onLoraSend(){
     Serial.printf("LoRa sent: %d \n", count_sent);
@@ -22,37 +31,41 @@ boolean runEvery(unsigned long interval){
 }
 
 void onLoraReceive(int packetSize){
-    if(packetSize == 0){
-        return;
-    }
+    if(packetSize == 0) return;
 
-    uint16_t recipient = lora->read();
-    uint16_t sender = lora->read();
+    byte recipient = lora->read();
+    byte sender = lora->read();
+    byte incoming_room = lora->read();
+
     byte incomingMsgId = lora->read();
     byte incomingLength = lora->read();
-    String incoming = "";
     
+    String incoming = "";
     while(lora->available()){
         incoming += (char)lora->read();
     }
 
     if(incomingLength != incoming.length()){
-        Serial.println("Error: message length does not match length");
+        Serial.println("Errore: lunghezza pacchetto non corrispondente");
         return;
     }
 
-    count++;
-    display->clearDisplay();
-    display->setCursor(0,0);
-    display->printf("From: %04X\n", sender);
-    display->printf("Sent to: %04X\n", recipient);
-    display->printf("Message ID: %d\n", incomingMsgId);
-    display->printf("Count: %d\n", count);
-    display->printf("Message length: %d\n", incomingLength);
-    display->printf("Message: %s\n", incoming.c_str());
-    display->printf("RSSI: %d\n", lora->packetRssi());
-    display->printf("Snr: %02f\n", lora->packetSnr());
+    // stampa in seriale per gateway
+    Serial.printf("\n[LORA RX] Ricevuto da Ancora: 0x%02X\n", sender);
+    Serial.printf("          Destinatario: 0x%02X\n", recipient);
+    Serial.printf("          Stanza: %d\n", incoming_room);
+    Serial.printf("          Dato: %s\n", incoming.c_str());
+    Serial.printf("          RSSI: %d dBm\n", lora->packetRssi());
+    Serial.println("----------------------------------------");
 
+    count++;
+    //per display
+    disp_sender = sender;
+    disp_room = incoming_room;
+    disp_msg = incoming;
+    disp_rssi = lora->packetRssi();
+    
+    //va aggiornato
     display_need_update = true;
 }
 
@@ -76,6 +89,7 @@ void sendLoraMessage(String s){
     lora->beginPacket();
     lora->write(destination);
     lora->write(localAddress);
+    lora->write(room);
     lora->write(count_sent);
     lora->write(s.length());
     lora->write((const uint8_t *) s.c_str(), s.length());
@@ -87,8 +101,17 @@ void sendLoraMessage(String s){
 }
 
 void handleLoraDisplay(){
+    
     if(display_need_update){
-        display_need_update = false;
+        display->clearDisplay();
+        display->setCursor(0,0);
+        display->printf("Da: 0x%02X\n", disp_sender);
+        display->printf("Stanza: %d\n", disp_room);
+        display->printf("Dato: %s\n", disp_msg.c_str());
+        display->printf("RSSI: %d\n", disp_rssi);
         display->display();
+        
+        
+        display_need_update = false;
     }
 }

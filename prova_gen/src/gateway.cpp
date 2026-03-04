@@ -1,3 +1,4 @@
+/*
 #include <Arduino.h>
 #include <iot_board.h>
 #include "BleManager.h"
@@ -62,3 +63,4 @@ void loop() {
         handleLoraDisplay();
     }
 }
+*/

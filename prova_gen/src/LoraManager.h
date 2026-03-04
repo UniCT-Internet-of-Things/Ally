@@ -8,7 +8,6 @@
 extern byte localAddress;
 extern byte destination;
 extern byte room;
-
 extern int count_sent;
 extern bool display_need_update;
 

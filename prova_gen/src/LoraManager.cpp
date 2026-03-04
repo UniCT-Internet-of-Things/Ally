@@ -35,6 +35,9 @@ void onLoraReceive(int packetSize){
 
     byte recipient = lora->read();
     byte sender = lora->read();
+    if(recipient != localAddress){
+        return;
+    }
     byte incoming_room = lora->read();
 
     byte incomingMsgId = lora->read();

@@ -50,7 +50,7 @@ void onLoraReceive(int packetSize){
         return;
     }
 
-    if(recipient != localAddress){
+    if(recipient != localAddress && recipient!= 255){
         return;
     }
 

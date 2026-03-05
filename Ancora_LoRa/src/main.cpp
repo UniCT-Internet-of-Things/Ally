@@ -44,7 +44,7 @@ void onBtn1Released(uint8_t pinBtn) {
 
 
         //apre le preferenze in scrittura e resetta tutto...
-        preferences.begin("lora_cfg", false);
+        preferences.begin("loraConfig", false);
         preferences.clear();
         preferences.end();
 

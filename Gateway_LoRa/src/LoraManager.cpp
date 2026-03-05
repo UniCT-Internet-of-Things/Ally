@@ -2,8 +2,7 @@
 
 // Variabili per gli indirizzi e le stanze 
 byte localAddress = 0x00; 
-byte destination = 0x00; 
-byte room = 0x00;
+
 
 int count_sent = 0;
 int count = 0;
@@ -14,10 +13,6 @@ byte disp_sender = 0;
 byte disp_room = 0;
 String disp_msg = "";
 int disp_rssi = 0;
-
-void onLoraSend(){
-    Serial.printf("LoRa sent: %d \n", count_sent);
-}
 
 boolean runEvery(unsigned long interval){
     static unsigned long previousMillis = 0;
@@ -89,20 +84,6 @@ void setupLora(){
     display->display();
 }
 
-void sendLoraMessage(String s){
-    lora->beginPacket();
-    lora->write(destination);
-    lora->write(localAddress);
-    lora->write(room);
-    lora->write(count_sent);
-    lora->write(s.length());
-    lora->write((const uint8_t *) s.c_str(), s.length());
-    lora->endPacket();
-
-    count_sent++;
-    onLoraSend();
-    lora->receive(); // Torna in ricezione
-}
 
 void handleLoraDisplay(){
     

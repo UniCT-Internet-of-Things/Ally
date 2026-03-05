@@ -26,9 +26,9 @@ void onBtn1Released(uint8_t pinBtn) {
         
         display->clearDisplay();
         display->setCursor(0,0);
+        display->println("GATEWAY");
         display->println("MOD: MESSAGGIO");
         display->printf("Mio ID: 0x%02X\n", localAddress);
-        display->printf("Dest: 0x%02X\n", destination);
         display->println("BTN 1: Reset ID"); // se in modalità messaggio si può riconfigurare la scheda...
         display->display();
     
@@ -63,9 +63,7 @@ void setup() {
     preferences.begin("loraConfig", true);
 
     localAddress = preferences.getUChar("localAddress", 0x00);
-    destination = preferences.getUChar("destAddress", 0x00);
-    room = preferences.getUChar("room", 0);
-
+    
     preferences.end();
 
     //inserisco una locica per saltare la configurazione se la scheda trova valori già salvati...
@@ -82,7 +80,7 @@ void setup() {
         //schermata messaggio
         display->clearDisplay();
         display->setCursor(0,0);
-        display->println("Gateway...");
+        display->println("GATEWAY...");
         display->println("MOD: ASCOLTO");
         display->printf("Mio ID: 0x%02X\n", localAddress);
         display->println("BTN 1: Reset ID");
@@ -96,7 +94,7 @@ void setup() {
         //display iniziale
         display->clearDisplay();
         display->setCursor(0,0);
-        display->println("Gateway...");
+        display->println("GATEWAY...");
         display->println("MOD: CONFIG BLE");
         display->printf("Mio ID: 0x%02X\n", localAddress);
         display->println("Invia ID via BT");

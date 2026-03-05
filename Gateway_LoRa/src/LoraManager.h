@@ -6,14 +6,10 @@
 
 // Variabili globali accessibili da BleManager e main
 extern byte localAddress;
-extern byte destination;
-extern byte room;
 
-extern int count_sent;
 extern bool display_need_update;
 
 void setupLora();
-void sendLoraMessage(String s);
 void handleLoraDisplay();
 boolean runEvery(unsigned long interval);
 

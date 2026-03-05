@@ -121,7 +121,7 @@ void loop() {
         handleLoraDisplay();
 
         // Invia un numero random ogni 5 secondi
-        if (runEvery(5000)) {
+        if (runEvery(1000)) {
             int valore_casuale = random(0, 101);
             String payload = String(valore_casuale);
             

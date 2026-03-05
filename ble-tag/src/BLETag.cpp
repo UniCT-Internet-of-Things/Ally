@@ -29,8 +29,8 @@ void BLETag::Daemon(BLETag &tag) {
 }
 void BLETag::Setup() {
   preferences.begin("savedPref", false);
-  currentState = (State)preferences.getInt("currentState", CONFIG);
-  name = preferences.getString("name", "");
+  currentState = (State)preferences.getInt("currentState", OPERATIONAL);
+  name = preferences.getString("name", "ble-tag");
   switch (currentState) {
   case CONFIG:
     configClient = new ConfigClient();

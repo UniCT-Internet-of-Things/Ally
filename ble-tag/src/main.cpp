@@ -4,7 +4,7 @@ BLETag tag;
 TaskHandle_t TagHandle;
 TaskHandle_t ClientHandle;
 void TagDaemonWrapper(void *param) {
-  while (tag.GetEnum() != OPERATIONAL) {
+  while (true) {
     BLETag::Daemon(tag);
     vTaskDelay(1000 / portTICK_PERIOD_MS);
   }

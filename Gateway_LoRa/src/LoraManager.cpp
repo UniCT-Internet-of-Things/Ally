@@ -20,23 +20,23 @@ int anchor_rssi[5] = {-100, -100, -100, -100, -100};
 //associa all'id dell' ancora un idice dell'arrai rssi, la logica è stanza 1 ancora 1 -> 0x11, stanza 2 ancora 1 -> 0x21
 int getAnchorIndex(byte senderId){
     switch (senderId){
-        case 0x11:
+        case 11:
             return 0;
             break;
 
-        case 0x12:
+        case 12:
             return 1;
             break;
         
-        case 0x21:
+        case 21:
             return 2;
             break;
     
-        case 0x22:
+        case 22:
             return 3;
             break;
 
-        case 0x31:
+        case 31:
             return 4;
             break;
     }

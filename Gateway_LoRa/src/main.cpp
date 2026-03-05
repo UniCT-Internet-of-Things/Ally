@@ -110,8 +110,13 @@ void loop() {
     buttons->update();
 
     if (stato == MESSAGGIO) {
-        
         // Aggiorna lo schermo se arrivano messaggi
         handleLoraDisplay();
+
+
+        //imposto un tempo di 2 secondi per la raccolta degli rssi da parte delle ancore...
+        if(runEvery(2000)){
+            printCsvRow();
+        }
     }
 }

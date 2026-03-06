@@ -20,6 +20,8 @@ void onBtn1Released(uint8_t pinBtn) {
         
         // avvio LoRa con i nuovi parametri impostati
         setupLora();
+
+        setupBleScanner();
         
         // aggiorno lo stato e il display
         stato = MESSAGGIO;
@@ -82,6 +84,8 @@ void setup() {
         //avvia direttamente lora
         setupLora();
 
+        setupBleScanner();
+
 
         //schermata messaggio
         display->clearDisplay();
@@ -92,7 +96,7 @@ void setup() {
         display->println("BTN 1: Reset ID");
         display->display();
         
-        randomSeed(analogRead(0));
+        
     }else {
         Serial.println("nessuna configurazione trovata, avvio in modalità Ble...");
         stato = CONFIGURAZIONE;
@@ -121,12 +125,18 @@ void loop() {
         handleLoraDisplay();
 
         // Invia un numero random ogni 5 secondi
-        if (runEvery(1000)) {
-            int valore_casuale = random(0, 101);
-            String payload = String(valore_casuale);
-            
-            sendLoraMessage(payload);
-            Serial.printf("Inviato dato: %d a Destinazione 0x%02X\n", valore_casuale, destination);
+        if (runEvery(3000)) {
+            Serial.println("avvio scansione ble...");
+
+            int rssi = scanForDeviceRssi();
+
+            if(rssi != -100){
+                String payload = String(rssi);
+                sendLoraMessage(payload);
+                Serial.printf("Dispositivo visto di recente! Inviato RSSI: %d a Destinazione 0x%02X\n", rssi, destination);
+            }else{
+                Serial.println("dispositivo non trovato...");
+            }
         }
     }
 }

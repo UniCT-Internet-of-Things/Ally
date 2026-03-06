@@ -10,6 +10,51 @@
 
 Preferences blePrefs;   
 
+const String targetMac = "0c:fe:42:8c:91:df";
+
+int currentRssi = -100;
+unsigned long lastSeenMillis = 0;
+
+class ScanCallbacks: public NimBLEAdvertisedDeviceCallbacks {
+    void onResult(NimBLEAdvertisedDevice* advertisedDevice) {
+
+        //Serial.print("Trovato BLE MAC: ");
+        //Serial.print(advertisedDevice->getAddress().toString().c_str());
+        //Serial.printf(" intensità: %d\n", advertisedDevice->getRSSI());
+
+
+        if (String(advertisedDevice->getAddress().toString().c_str()).equalsIgnoreCase(targetMac)) {
+            currentRssi = advertisedDevice->getRSSI();
+            lastSeenMillis = millis(); // Aggiorniamo il timestamp di "ultimo avvistamento"
+            
+            // NOTA: Non fermiamo più lo scan! Lo lasciamo andare in background in eterno.
+        }
+    }
+};
+
+void setupBleScanner(){
+    NimBLEDevice::init("ESP32_Scanner"); 
+    NimBLEScan* pBLEScan = NimBLEDevice::getScan();
+    pBLEScan->setAdvertisedDeviceCallbacks(new ScanCallbacks(), true);
+    pBLEScan->setActiveScan(true);
+    pBLEScan->setInterval(100);
+    pBLEScan->setWindow(99);
+    
+    // Avvia lo scan in background in modo CONTINUO (durata 0 = infinito).
+    // Il parametro 'nullptr' fa capire alla libreria che non è bloccante.
+    pBLEScan->start(0, nullptr, false); 
+    Serial.println("BLE Scanner avviato in background...");
+}
+
+int scanForDeviceRssi(){
+    // Se sono passati più di 10 secondi dall'ultimo avvistamento,
+    // consideriamo il dispositivo "perso" / fuori portata.
+    if (millis() - lastSeenMillis > 10000) {
+        currentRssi = -100;
+    }
+    return currentRssi;
+}
+
 class MyCallbacks: public NimBLECharacteristicCallbacks {
     void onWrite(NimBLECharacteristic *pCharacteristic) {
         std::string rxValue = pCharacteristic->getValue();

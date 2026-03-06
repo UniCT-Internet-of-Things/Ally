@@ -6,4 +6,7 @@
 void setupBLE();
 void stopBLE();
 
+void setupBleScanner();
+int scanForDeviceRssi();
+
 #endif

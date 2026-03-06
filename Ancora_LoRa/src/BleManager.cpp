@@ -18,6 +18,8 @@ unsigned long lastSeenMillis = 0;
 class ScanCallbacks: public NimBLEAdvertisedDeviceCallbacks {
     void onResult(NimBLEAdvertisedDevice* advertisedDevice) {
 
+        //li ho usati per trovare il mac del mio telefono...
+
         //Serial.print("Trovato BLE MAC: ");
         //Serial.print(advertisedDevice->getAddress().toString().c_str());
         //Serial.printf(" intensità: %d\n", advertisedDevice->getRSSI());
@@ -25,9 +27,9 @@ class ScanCallbacks: public NimBLEAdvertisedDeviceCallbacks {
 
         if (String(advertisedDevice->getAddress().toString().c_str()).equalsIgnoreCase(targetMac)) {
             currentRssi = advertisedDevice->getRSSI();
-            lastSeenMillis = millis(); // Aggiorniamo il timestamp di "ultimo avvistamento"
+            lastSeenMillis = millis(); 
             
-            // NOTA: Non fermiamo più lo scan! Lo lasciamo andare in background in eterno.
+            //va constantemente in background
         }
     }
 };
@@ -40,15 +42,12 @@ void setupBleScanner(){
     pBLEScan->setInterval(100);
     pBLEScan->setWindow(99);
     
-    // Avvia lo scan in background in modo CONTINUO (durata 0 = infinito).
-    // Il parametro 'nullptr' fa capire alla libreria che non è bloccante.
     pBLEScan->start(0, nullptr, false); 
     Serial.println("BLE Scanner avviato in background...");
 }
 
 int scanForDeviceRssi(){
-    // Se sono passati più di 10 secondi dall'ultimo avvistamento,
-    // consideriamo il dispositivo "perso" / fuori portata.
+
     if (millis() - lastSeenMillis > 10000) {
         currentRssi = -100;
     }

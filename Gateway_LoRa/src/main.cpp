@@ -115,7 +115,7 @@ void loop() {
 
 
         //imposto un tempo di 2 secondi per la raccolta degli rssi da parte delle ancore...
-        if(runEvery(2000)){
+        if(runEvery(4000)){
             printCsvRow();
         }
     }

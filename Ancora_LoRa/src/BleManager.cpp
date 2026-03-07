@@ -11,7 +11,8 @@
 Preferences blePrefs;
 
 const String targetMac = "0c:fe:42:8c:91:df";
-SimpleKalmanFilter filter(UNCERTAINTY, UNCERTAINTY, 0.01);
+SimpleKalmanFilter *filter =
+    new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
 int currentRssi = -100;
 unsigned long lastSeenMillis = 0;
 
@@ -36,7 +37,7 @@ class ScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
       */
     if (advertisedDevice->getName().compare("ble-tag") == 0) {
       float unfilteredRssi = (float)advertisedDevice->getRSSI();
-      currentRssi = (int)filter.updateEstimate(unfilteredRssi);
+      currentRssi = (int)filter->updateEstimate(unfilteredRssi);
       lastSeenMillis = millis();
 
       // va constantemente in background
@@ -60,6 +61,8 @@ int scanForDeviceRssi() {
 
   if (millis() - lastSeenMillis > 10000) {
     currentRssi = -100;
+    delete filter;
+    filter = new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
   }
   return currentRssi;
 }

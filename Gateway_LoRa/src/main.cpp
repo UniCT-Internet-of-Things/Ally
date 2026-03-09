@@ -1,8 +1,9 @@
-#include <Arduino.h>
-#include <iot_board.h>
 #include "BleManager.h"
+#include "Client.h"
 #include "LoraManager.h"
+#include <Arduino.h>
 #include <Preferences.h>
+#include <iot_board.h>
 
 Preferences preferences;
 
@@ -12,111 +13,115 @@ stato_t stato = CONFIGURAZIONE;
 
 // Callback eseguita quando si rilascia il Bottone 1
 void onBtn1Released(uint8_t pinBtn) {
-    if (stato == CONFIGURAZIONE) {
-        Serial.println("Passaggio a Modalità MESSAGGIO...");
-        
-        // spengo il BLE per liberare memoria ed evitare conflitti radio
-        stopBLE();
-        
-        // avvio LoRa con i nuovi parametri impostati
-        setupLora();
-        
-        // aggiorno lo stato e il display
-        stato = MESSAGGIO;
-        
-        display->clearDisplay();
-        display->setCursor(0,0);
-        display->println("GATEWAY");
-        display->println("MOD: MESSAGGIO");
-        display->printf("Mio ID: 0x%02X\n", localAddress);
-        display->println("BTN 1: Reset ID"); // se in modalità messaggio si può riconfigurare la scheda...
-        display->display();
-    
-    }else if(stato == MESSAGGIO){
-        Serial.println("Reset della memoria, richiesta nuova configurazione");
+  if (stato == CONFIGURAZIONE) {
+    Serial.println("Passaggio a Modalità MESSAGGIO...");
 
-        display->clearDisplay();
-        display->setCursor(0,0);
-        display->println("CANCELLAZIONE...");
-        display->display();
+    // spengo il BLE per liberare memoria ed evitare conflitti radio
+    stopBLE();
 
+    // avvio LoRa con i nuovi parametri impostati
+    setupLora();
+    SetupWifi();
+    // aggiorno lo stato e il display
+    stato = MESSAGGIO;
 
-        //apre le preferenze in scrittura e resetta tutto...
-        preferences.begin("loraConfig", false);
-        preferences.clear();
-        preferences.end();
+    display->clearDisplay();
+    display->setCursor(0, 0);
+    display->println("GATEWAY");
+    display->println("MOD: MESSAGGIO");
+    display->printf("Mio ID: 0x%02X\n", localAddress);
+    display->println("BTN 1: Reset ID"); // se in modalità messaggio si può
+                                         // riconfigurare la scheda...
+    display->display();
 
-        delay(1000); // da la possibilità di leggere lo schermo e poi riavvia il micro...
-        ESP.restart();
-    }
+  } else if (stato == MESSAGGIO) {
+    Serial.println("Reset della memoria, richiesta nuova configurazione");
+    display->clearDisplay();
+    display->setCursor(0, 0);
+    display->println("CANCELLAZIONE...");
+    display->display();
+
+    // apre le preferenze in scrittura e resetta tutto...
+    preferences.begin("loraConfig", false);
+    preferences.clear();
+    preferences.end();
+
+    delay(1000); // da la possibilità di leggere lo schermo e poi riavvia il
+                 // micro...
+    ESP.restart();
+  }
 }
 
 void setup() {
-    IoTBoard::init_serial();
-    IoTBoard::init_display();
-    IoTBoard::init_buttons(); 
+  IoTBoard::init_serial();
+  IoTBoard::init_display();
+  IoTBoard::init_buttons();
 
-    // Collega la callback al rilascio del Bottone 1
-    buttons->onBtn1Release(onBtn1Released);
+  // Collega la callback al rilascio del Bottone 1
+  buttons->onBtn1Release(onBtn1Released);
 
-    //controlla la presenza di preferenze, se non esistono imposta 0x00 come base...
-    preferences.begin("loraConfig", true);
+  // controlla la presenza di preferenze, se non esistono imposta 0x00 come
+  // base...
+  preferences.begin("loraConfig", true);
+  serverIP = preferences.getString("serverIP", "0.0.0.0");
+  port = preferences.getInt("port", 0);
+  SSID = preferences.getString("SSID", "");
+  password = preferences.getString("password", "");
+  localAddress = preferences.getUChar("localAddress", 0x00);
 
-    localAddress = preferences.getUChar("localAddress", 0x00);
-    
-    preferences.end();
+  preferences.end();
 
-    //inserisco una locica per saltare la configurazione se la scheda trova valori già salvati...
+  // inserisco una locica per saltare la configurazione se la scheda trova
+  // valori già salvati...
 
-    //trova indirizi modificati, salta l'attivazione di ble...
-    if(localAddress != 0x00){
-        Serial.println("Configurazione trovata, avvio lora e passaggio a modalità Messaggio...");
-        stato = MESSAGGIO;
+  // trova indirizi modificati, salta l'attivazione di ble...
+  if (localAddress != 0x00) {
+    Serial.println("Configurazione trovata, avvio lora e passaggio a modalità "
+                   "Messaggio...");
+    stato = MESSAGGIO;
 
-        //avvia direttamente lora
-        setupLora();
+    // avvia direttamente lora
+    setupLora();
 
+    // schermata messaggio
+    display->clearDisplay();
+    display->setCursor(0, 0);
+    display->println("GATEWAY...");
+    display->println("MOD: ASCOLTO");
+    display->printf("Mio ID: 0x%02X\n", localAddress);
+    display->println("BTN 1: Reset ID");
+    display->display();
 
-        //schermata messaggio
-        display->clearDisplay();
-        display->setCursor(0,0);
-        display->println("GATEWAY...");
-        display->println("MOD: ASCOLTO");
-        display->printf("Mio ID: 0x%02X\n", localAddress);
-        display->println("BTN 1: Reset ID");
-        display->display();
-    
-    }else {
-        Serial.println("nessuna configurazione trovata, avvio in modalità Ble...");
-        stato = CONFIGURAZIONE;
+  } else {
+    Serial.println("nessuna configurazione trovata, avvio in modalità Ble...");
+    stato = CONFIGURAZIONE;
 
+    // display iniziale
+    display->clearDisplay();
+    display->setCursor(0, 0);
+    display->println("GATEWAY...");
+    display->println("MOD: CONFIG BLE");
+    display->printf("Mio ID: 0x%02X\n", localAddress);
+    display->println("Invia ID via BT");
+    display->println("BTN 1: avvio LoRa");
+    display->display();
 
-        //display iniziale
-        display->clearDisplay();
-        display->setCursor(0,0);
-        display->println("GATEWAY...");
-        display->println("MOD: CONFIG BLE");
-        display->printf("Mio ID: 0x%02X\n", localAddress);
-        display->println("Invia ID via BT");
-        display->println("BTN 1: avvio LoRa");
-        display->display();
-
-        // Avvia la scheda in modalità configurazione
-        setupBLE();
-    }  
+    // Avvia la scheda in modalità configurazione
+    setupBLE();
+  }
 }
 
 void loop() {
-    buttons->update();
+  buttons->update();
 
-    if (stato == MESSAGGIO) {
-        // Aggiorna lo schermo se arrivano messaggi
-        handleLoraDisplay();
+  if (stato == MESSAGGIO) {
+    // Aggiorna lo schermo se arrivano messaggi
+    handleLoraDisplay();
 
-
-        //imposto un tempo di 2 secondi per la raccolta degli rssi da parte delle ancore...
-        if(runEvery(4000)){
-            printCsvRow();
-        }
+    // imposto un tempo di 2 secondi per la raccolta degli rssi da parte delle
+    // ancore...
+    if (runEvery(4000)) {
+      printCsvRow();
     }
+  }
 }

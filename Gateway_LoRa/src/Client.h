@@ -1,0 +1,13 @@
+#ifndef CLIENT_H
+#define CLIENT_H
+#include <ArduinoJson.h>
+#include <AsyncTCP.h>
+#include <WiFi.h>
+extern String serverIP;
+extern String SSID;
+extern String password;
+extern int port;
+extern JsonDocument toSend;
+void SetupWifi();
+void SendToServer();
+#endif

@@ -63,3 +63,4 @@ void ConfigClient::SetSSID(String SSID) { this->SSID = SSID; }
 void ConfigClient::SetPassword(String password) { this->password = password; }
 void ConfigClient::SetServerIP(String serverIP) { this->serverIP = serverIP; }
 void ConfigClient::SetPort(String port) { this->port = port; }
+// push

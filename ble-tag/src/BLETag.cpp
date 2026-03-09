@@ -58,3 +58,4 @@ void BLETag::SetName(String name) { this->name = name; }
 String BLETag::GetName() { return this->name; }
 int BLETag::GetEnum() { return this->currentState; }
 ConfigClient &BLETag::GetClient() { return *configClient; }
+// push

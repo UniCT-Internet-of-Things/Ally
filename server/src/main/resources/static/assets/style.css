@@ -1,0 +1,235 @@
+/* --- CONFIGURAZIONE VARIABILI --- */
+:root {
+    --bg-color: #f1f5f9;
+    --card-bg: #ffffff;
+    --primary-color: #2563eb;
+    --nav-bg: #0f172a;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --accent-green: #22c55e;
+    --border-color: #e2e8f0;
+}
+
+body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background-color: var(--bg-color);
+    margin: 0;
+    color: var(--text-main);
+}
+
+/* --- NAVBAR E ALLINEAMENTO --- */
+nav {
+    background-color: var(--nav-bg);
+    color: white;
+    padding: 0.7rem 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.nav-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+}
+
+.nav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Maschera Circolare per il Logo */
+.logo-mask {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.232);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+}
+
+.logo-mask img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Adatta l'immagine alla maschera senza deformarla */
+}
+
+a {
+      text-decoration:none;
+   }
+
+nav h1 {
+    font-size: 1.1rem;
+    margin: 0;
+    letter-spacing: -0.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* --- BARRA DI RICERCA NELLA NAV --- */
+.nav-search form {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 4px 12px;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: all 0.2s ease;
+}
+
+.nav-search form:focus-within {
+    background: rgba(255,255,255,0.15);
+    border-color: var(--primary-color);
+}
+
+.nav-search input {
+    background: transparent;
+    border: none;
+    color: white;
+    padding: 4px 8px;
+    outline: none;
+    font-size: 0.85rem;
+    width: 180px;
+}
+
+.nav-search button {
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 0;
+}
+
+.btn-reset-nav {
+    color: white;
+    text-decoration: none;
+    font-size: 1.2rem;
+    margin-left: 8px;
+    opacity: 0.6;
+    line-height: 1;
+}
+
+.btn-reset-nav:hover { opacity: 1; }
+
+/* --- INDICATORE DI STATO --- */
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(34, 197, 94, 0.1);
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(34, 197, 94, 0.2);
+}
+
+.dot {
+    height: 8px;
+    width: 8px;
+    background-color: var(--accent-green);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent-green);
+}
+
+.status-text {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--accent-green);
+    text-transform: uppercase;
+}
+
+/* --- CORPO PAGINA E TABELLA --- */
+main {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 20px;
+}
+
+.card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.card-header {
+    padding: 20px 25px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.card-header h2 {
+    margin: 0;
+    font-size: 1.1rem;
+    color: var(--text-main);
+}
+
+#last-refresh-time {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #f8fafc;
+    padding: 14px 25px;
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    font-weight: 700;
+}
+
+td {
+    padding: 16px 25px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.mac-address {
+    font-family: 'JetBrains Mono', monospace;
+    background: #f1f5f9;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.stanza-badge {
+    background: #dcfce7;
+    color: #166534;
+    padding: 4px 14px;
+    border-radius: 30px;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.time-cell {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.empty-state {
+    padding: 60px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-style: italic;
+}

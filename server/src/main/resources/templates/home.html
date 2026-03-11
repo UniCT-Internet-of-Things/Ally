@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Localization Hub - Dashboard</title>
+    
+    
+    <!-- CSS posizionato in static/assets/style.css -->
+    <link rel="icon" th:href="@{/assets/logo.png}">
+    <link rel="stylesheet" th:href="@{/assets/style.css}">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav>
+        <div class="nav-content">
+            <!-- Lato Sinistro: Logo Mascherato + Titolo -->
+            <a href="/home"><div class="nav-left">
+                <div class="logo-mask">
+                    
+                        <img th:src="@{/assets/logo.png}" alt="Logo IoT">
+                    
+                </div>
+                <h1 style="color: aliceblue;">IOT CATANIA LOCALIZATION HUB</h1>
+            </div></a>
+
+            <!-- Lato Destro: Blocco impilato (Ricerca sopra, Live sotto) -->
+            <div class="nav-right">
+                <div class="nav-search">
+                    <form action="/home" method="get">
+                        <input type="text" name="mac" placeholder="Cerca MAC..." th:value="${searchQuery}">
+                        <button type="submit">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </button>
+                        <!-- Tasto Reset (X) visibile solo durante la ricerca -->
+                        <a th:if="${searchQuery}" href="/home" class="btn-reset-nav" title="Annulla filtro">×</a>
+                    </form>
+                </div>
+
+                <div class="status-indicator">
+                    <span class="dot"></span>
+                    <span class="status-text">Live</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="card">
+            <div class="card-header">
+                <!-- Titolo dinamico basato sullo stato della ricerca -->
+                <h2 th:text="${searchQuery != null ? 'Risultati per: ' + searchQuery : 'Dispositivi in Rete'}"></h2>
+                <span id="last-refresh-time"></span>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>MAC Address</th>
+                            <th>Posizione Attuale</th>
+                            <th>Ultimo Segnale</th>
+                        </tr>
+                    </thead>
+                    <tbody id="device-table-body">
+                        <!-- Iterazione sui dati provenienti dal database -->
+                        <tr th:each="d : ${dispositivi}">
+                            <td>
+                                <span class="mac-address" th:text="${d.mac}"></span>
+                            </td>
+                            <td>
+                                <span class="stanza-badge" th:text="${'Aula ' + d.stanza}"></span>
+                            </td>
+                            <td class="time-cell" th:text="${#dates.format(new java.util.Date(d.lastSeen), 'HH:mm:ss')}"></td>
+                        </tr>
+                        
+                        <!-- Mostrato quando non ci sono dati o il filtro non trova nulla -->
+                        <tr th:if="${#lists.isEmpty(dispositivi)}">
+                            <td colspan="3" class="empty-state">
+                                In attesa di segnali dai sensori (Porta 5555)...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Script JS per aggiornamento orario e refresh -->
+    <script th:src="@{/assets/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+#ifndef MACCONTAINER_H
+#define MACCONTAINER_H
+#include <StreamString.h>
+#include <vector>
+struct roomData {
+  int anchorRSSI[4] = {-100, -100, -100, -100};
+  int roomIndex;
+  int isInside = 0;
+};
+
+class MACContainer {
+public:
+  String MAC;
+  std::vector<roomData> roomsData;
+  void AddRoom(int index);
+  roomData *GetRoom(int index);
+};
+#endif

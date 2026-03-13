@@ -10,8 +10,15 @@ Preferences preferences;
 // Macchina a Stati
 enum stato_t { CONFIGURAZIONE, MESSAGGIO };
 stato_t stato = CONFIGURAZIONE;
+bool isPrintingCSV = false;
 
 // Callback eseguita quando si rilascia il Bottone 1
+void onBtn2Released(uint8_t pinBtn) {
+  if (isPrintingCSV == false)
+    isPrintingCSV = true;
+  else
+    isPrintingCSV = false;
+}
 void onBtn1Released(uint8_t pinBtn) {
   if (stato == CONFIGURAZIONE) {
     Serial.println("Passaggio a Modalità MESSAGGIO...");
@@ -21,7 +28,6 @@ void onBtn1Released(uint8_t pinBtn) {
 
     // avvio LoRa con i nuovi parametri impostati
     setupLora();
-    SetupWifi();
     // aggiorno lo stato e il display
     stato = MESSAGGIO;
 
@@ -59,7 +65,7 @@ void setup() {
 
   // Collega la callback al rilascio del Bottone 1
   buttons->onBtn1Release(onBtn1Released);
-
+  buttons->onBtn2Release(onBtn2Released);
   // controlla la presenza di preferenze, se non esistono imposta 0x00 come
   // base...
   preferences.begin("loraConfig", true);
@@ -121,7 +127,8 @@ void loop() {
     // imposto un tempo di 2 secondi per la raccolta degli rssi da parte delle
     // ancore...
     if (runEvery(4000)) {
-      printCsvRow();
+      if (isPrintingCSV)
+        printCsvRow();
     }
   }
 }

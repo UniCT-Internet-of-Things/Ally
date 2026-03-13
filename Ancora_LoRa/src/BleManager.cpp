@@ -10,7 +10,7 @@
 #define UNCERTAINTY 1
 Preferences blePrefs;
 
-const String targetMac = "0c:fe:42:8c:91:df";
+std::string targetMac;
 SimpleKalmanFilter *filter =
     new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
 int currentRssi = -100;
@@ -38,6 +38,7 @@ class ScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
     if (advertisedDevice->getName().compare("ble-tag") == 0) {
       float unfilteredRssi = (float)advertisedDevice->getRSSI();
       currentRssi = (int)filter->updateEstimate(unfilteredRssi);
+      targetMac = advertisedDevice->getAddress().toString();
       lastSeenMillis = millis();
 
       // va constantemente in background

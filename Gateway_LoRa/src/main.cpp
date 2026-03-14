@@ -1,17 +1,17 @@
 #include "BleManager.h"
 #include "Client.h"
 #include "LoraManager.h"
+#include "NNManager.h"
 #include <Arduino.h>
 #include <Preferences.h>
 #include <iot_board.h>
-
 Preferences preferences;
 
 // Macchina a Stati
 enum stato_t { CONFIGURAZIONE, MESSAGGIO };
 stato_t stato = CONFIGURAZIONE;
 bool isPrintingCSV = false;
-
+NNManager neuralNetworkWrapper;
 // Callback eseguita quando si rilascia il Bottone 1
 void onBtn2Released(uint8_t pinBtn) {
   if (isPrintingCSV == false)
@@ -25,9 +25,11 @@ void onBtn1Released(uint8_t pinBtn) {
 
     // spengo il BLE per liberare memoria ed evitare conflitti radio
     stopBLE();
-
+    SetupWifi();
+    neuralNetworkWrapper.NNSetup();
     // avvio LoRa con i nuovi parametri impostati
     setupLora();
+
     // aggiorno lo stato e il display
     stato = MESSAGGIO;
 
@@ -88,7 +90,8 @@ void setup() {
 
     // avvia direttamente lora
     setupLora();
-
+    SetupWifi();
+    neuralNetworkWrapper.NNSetup();
     // schermata messaggio
     display->clearDisplay();
     display->setCursor(0, 0);
@@ -127,6 +130,7 @@ void loop() {
     // imposto un tempo di 2 secondi per la raccolta degli rssi da parte delle
     // ancore...
     if (runEvery(4000)) {
+      neuralNetworkWrapper.CicleDevices();
       if (isPrintingCSV)
         printCsvRow();
     }

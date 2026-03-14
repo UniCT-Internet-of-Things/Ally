@@ -59,17 +59,19 @@ void setupBLE() {
 
   NimBLECharacteristic *pIdLocaleChar = pService->createCharacteristic(
       CHAR_ID_LOCALE_UUID, NIMBLE_PROPERTY::WRITE);
+  pIdLocaleChar->setCallbacks(new MyCallbacks());
   NimBLECharacteristic *serverIPChar =
       pService->createCharacteristic(SERVER_IP_UUID, NIMBLE_PROPERTY::WRITE);
+  serverIPChar->setCallbacks(new MyCallbacks());
   NimBLECharacteristic *portChar =
       pService->createCharacteristic(PORT_UUID, NIMBLE_PROPERTY::WRITE);
-  pIdLocaleChar->setCallbacks(new MyCallbacks());
+  portChar->setCallbacks(new MyCallbacks());
   NimBLECharacteristic *SSIDChar =
       pService->createCharacteristic(SSID_UUID, NIMBLE_PROPERTY::WRITE);
-  pIdLocaleChar->setCallbacks(new MyCallbacks());
+  SSIDChar->setCallbacks(new MyCallbacks());
   NimBLECharacteristic *passwordChar =
       pService->createCharacteristic(PASS_UUID, NIMBLE_PROPERTY::WRITE);
-  pIdLocaleChar->setCallbacks(new MyCallbacks());
+  passwordChar->setCallbacks(new MyCallbacks());
   pService->start();
   NimBLEAdvertising *pAdvertising = NimBLEDevice::getAdvertising();
   pAdvertising->addServiceUUID(SERVICE_UUID);

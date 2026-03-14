@@ -9,5 +9,5 @@ extern String password;
 extern int port;
 extern JsonDocument toSend;
 void SetupWifi();
-void SendToServer();
+void SendToServer(String MAC, int room);
 #endif

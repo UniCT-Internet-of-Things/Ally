@@ -1,8 +1,7 @@
 #include "MACContainer.h"
 void MACContainer::AddRoom(int index) {
   bool isFound = false;
-  for (std::vector<roomData>::iterator it = roomsData.begin();
-       it != roomsData.end(); ++it) {
+  for (auto it = roomsData.begin(); it != roomsData.end(); ++it) {
     if (it->roomIndex == index)
       isFound = true;
   }
@@ -13,8 +12,7 @@ void MACContainer::AddRoom(int index) {
   }
 }
 roomData *MACContainer::GetRoom(int index) {
-  for (std::vector<roomData>::iterator it = roomsData.begin();
-       it != roomsData.end(); ++it) {
+  for (auto it = roomsData.begin(); it != roomsData.end(); ++it) {
     if (it->roomIndex == index)
       return it.base();
   }

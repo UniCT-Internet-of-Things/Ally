@@ -12,7 +12,7 @@ String disp_msg = "";
 int disp_rssi = 0;
 std::vector<MACContainer> MACList;
 // valori base, ovvero fuori portata...
-int anchor_rssi[4] = {-100, -100, -100, -100};
+float anchor_rssi[4] = {-100, -100, -100, -100};
 
 // associa all'id dell' ancora un idice dell'arrai rssi, la logica è stanza 1
 // ancora 1 -> 0x11, stanza 2 ancora 1 -> 0x21
@@ -27,8 +27,8 @@ void resetAnchorData() {
 
 // stampa in formato csv...
 void printCsvRow() {
-  Serial.printf("%d,%d,%d,%d\n", anchor_rssi[0], anchor_rssi[1], anchor_rssi[2],
-                anchor_rssi[3]);
+  Serial.printf("%.0f,%.0f,%.0f,%.0f\n", anchor_rssi[0], anchor_rssi[1],
+                anchor_rssi[2], anchor_rssi[3]);
   // resetta i dati dopo la stampa...
   resetAnchorData();
 }
@@ -72,8 +72,7 @@ void onLoraReceive(int packetSize) {
   MAC = incoming.substring(0, incoming.indexOf(' '));
   bool isInsideList = false;
   MACContainer *found;
-  for (std::vector<MACContainer>::iterator it = MACList.begin();
-       it != MACList.end(); ++it) {
+  for (auto it = MACList.begin(); it != MACList.end(); ++it) {
     if (it.base()->MAC == MAC) {
       isInsideList == true;
       found = it.base();
@@ -88,8 +87,8 @@ void onLoraReceive(int packetSize) {
   found->AddRoom(incoming_room);
   int anchorId = getAnchorIndex(sender);
   found->GetRoom(incoming_room)->anchorRSSI[anchorId] =
-      incoming.substring(incoming.indexOf(' ')).toInt();
-  anchor_rssi[anchorId] = incoming.substring(incoming.indexOf(' ')).toInt();
+      incoming.substring(incoming.indexOf(' ')).toFloat();
+  anchor_rssi[anchorId] = incoming.substring(incoming.indexOf(' ')).toFloat();
   /*
   Serial.printf("%s: %d, %d, %d, %d in stanza: %d\n", found->MAC.c_str(),
                 found->anchorRSSI[0], found->anchorRSSI[1],

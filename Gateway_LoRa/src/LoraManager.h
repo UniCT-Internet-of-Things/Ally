@@ -11,7 +11,7 @@ extern bool display_need_update;
 extern String MAC;
 extern std::vector<MACContainer> MACList;
 // Array di dimensione fissa per il training è per la stampa in csv
-extern int anchor_rssi[4];
+extern float anchor_rssi[4];
 void printCsvRow();
 void resetAnchorData();
 

@@ -22,7 +22,6 @@ void SendToServer(String MAC, int room) {
   udpClient.beginPacket(serverIP.c_str(), port);
   String temp;
   serializeJson(toSend, temp);
-  Serial.printf("sending: %s\n", temp);
   udpClient.print(temp.c_str());
   udpClient.endPacket();
 }

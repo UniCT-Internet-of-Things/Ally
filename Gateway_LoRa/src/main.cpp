@@ -6,7 +6,7 @@
 #include <Preferences.h>
 #include <iot_board.h>
 Preferences preferences;
-
+TaskHandle_t savingTask;
 // Macchina a Stati
 enum stato_t { CONFIGURAZIONE, MESSAGGIO };
 stato_t stato = CONFIGURAZIONE;
@@ -27,6 +27,7 @@ void onBtn1Released(uint8_t pinBtn) {
     stopBLE();
     SetupWifi();
     neuralNetworkWrapper.NNSetup();
+    xTaskCreate(createInstances, "savingTask", 2000, NULL, 2, &savingTask);
     // avvio LoRa con i nuovi parametri impostati
     setupLora();
 
@@ -92,6 +93,7 @@ void setup() {
     setupLora();
     SetupWifi();
     neuralNetworkWrapper.NNSetup();
+    xTaskCreate(createInstances, "savingTask", 2000, NULL, 2, &savingTask);
     // schermata messaggio
     display->clearDisplay();
     display->setCursor(0, 0);

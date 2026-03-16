@@ -2,6 +2,7 @@ package com.catania.server.service;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
+import java.util.regex.*;
 
 import org.springframework.stereotype.Service;
 
@@ -29,7 +30,20 @@ public class UdpService {
         this.repository = repository;
         this.wsHandler = wsHandler;
     }
-
+    private boolean isValidMACAddress(String str){
+        String regex = "^([0-9A-Fa-f]{2}[:-])"
+                       + "{5}([0-9A-Fa-f]{2})|"
+                       + "([0-9a-fA-F]{4}\\."
+                       + "[0-9a-fA-F]{4}\\."
+                       + "[0-9a-fA-F]{4})$";
+        Pattern p = Pattern.compile(regex);
+        if (str == null)
+        {
+            return false;
+        }
+        Matcher m = p.matcher(str);
+        return m.matches();
+    }
     @PostConstruct
     public void initListener() {
         // Avviamo il thread di ascolto per non bloccare l'avvio del server web
@@ -61,13 +75,13 @@ public class UdpService {
                                     System.out.println("[INSERT] Registrato nuovo MAC: " + incoming.getMac());
                                     return incoming;
                                 });
+                        if(isValidMACAddress(toSave.getMac())){
+                            // Salvataggio su MariaDB
+                            repository.save(toSave);
 
-                        // Salvataggio su MariaDB
-                        repository.save(toSave);
-
-                        // BROADCAST REAL-TIME: Inviamo il dato al WebSocket per la dashboard
-                        wsHandler.broadcast(toSave);
-                        
+                            // BROADCAST REAL-TIME: Inviamo il dato al WebSocket per la dashboard
+                            wsHandler.broadcast(toSave);
+                        }
                     } catch (Exception e) {
                         System.err.println("[UDP ERROR] Formato JSON non valido: " + json);
                     }

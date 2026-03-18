@@ -77,8 +77,9 @@ public class UdpService {
                                 });
                         if(isValidMACAddress(toSave.getMac())){
                             // Salvataggio su MariaDB
-                            repository.save(toSave);
-
+                            if(toSave.getStanza() > 0){
+                                repository.save(toSave);
+                            }
                             // BROADCAST REAL-TIME: Inviamo il dato al WebSocket per la dashboard
                             wsHandler.broadcast(toSave);
                         }

@@ -15,6 +15,7 @@ void LoraManager::Setup() {
       IoTBoard::init_spi();
       if (IoTBoard::init_lora()) {
         currentState = WORKING;
+        LoraDisplay(localAddress, destination, room);
         scanner.SetupBleScanner();
         loraPreferences.end();
       }
@@ -62,10 +63,10 @@ void LoraManager::LoraSend(std::string packet) {
   lora->write((const uint8_t *)packet.c_str(), packet.length());
   lora->endPacket();
   count_sent++;
-  LoraDisplay(localAddress, destination, room, packet);
+  // LoraDisplay(localAddress, destination, room, packet);
 }
 void LoraManager::SendMessage() {
-  if (xQueueReceive(BLEScanner::listaMessaggi, &toSend, pdMS_TO_TICKS(400)) ==
+  if (xQueueReceive(BLEScanner::listaMessaggi, &toSend, pdMS_TO_TICKS(500)) ==
       pdPASS) {
     std::string packet = toSend.MAC;
     packet.append(' ' + std::to_string(toSend.rssi));

@@ -1,0 +1,19 @@
+#ifndef BLESCANNER_H
+#define BLESCANNER_H
+#include <NimBLEDevice.h>
+#include <SimpleKalmanFilter.h>
+#define UNCERTAINTY 1
+
+struct message {
+  char MAC[18];
+  int rssi;
+};
+class BLEScanner {
+public:
+  static QueueHandle_t listaMessaggi;
+  static SimpleKalmanFilter *filter;
+  void SetupBleScanner();
+
+private:
+};
+#endif

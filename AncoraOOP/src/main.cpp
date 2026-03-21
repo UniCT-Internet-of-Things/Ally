@@ -1,0 +1,21 @@
+#include "LoraManager.h"
+ComManager *loraInstance = new LoraManager();
+TaskHandle_t loraDaemonHandle;
+Preferences preferences;
+void onBtn1Released(uint8_t pinBtn) {
+  preferences.begin("lora", false);
+  preferences.clear();
+  preferences.end();
+  ESP.restart();
+}
+void setup() {
+  IoTBoard::init_serial();
+  IoTBoard::init_buttons();
+  buttons->onBtn1Release(onBtn1Released);
+  loraInstance->Setup();
+  loraInstance->SetMillis(500);
+  xTaskCreate(DaemonWrapper, "loraDaemon", 2048, loraInstance, 1,
+              &loraDaemonHandle);
+}
+
+void loop() { buttons->update(); }

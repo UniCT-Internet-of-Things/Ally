@@ -3,6 +3,7 @@ int LoraManager::count_sent = 0;
 byte LoraManager::localAddress = 0;
 byte LoraManager::destination = 0;
 byte LoraManager::room = 0;
+message toSend;
 void onLoraReceive(int packetSize) {}
 void LoraManager::Setup() {
   loraPreferences.begin("lora", false);
@@ -29,7 +30,7 @@ void LoraManager::Setup() {
   }
 }
 void LoraManager::Config() {
-  delay(1000);
+  delay(3000);
   Serial.print("\nLocal address: ");
   localAddress = ReadSerialString().toInt();
   Serial.printf("\n%d", localAddress);
@@ -55,13 +56,12 @@ void LoraManager::Daemon() {
   }
 }
 void LoraManager::SendMessage() {
-  message toSend;
   if (xQueueReceive(BLEScanner::listaMessaggi, &toSend, pdMS_TO_TICKS(500)) ==
       pdPASS) {
     std::string packet = toSend.MAC;
-    packet.append(" " + toSend.rssi);
+    packet.append(' ' + std::to_string(toSend.rssi));
     lastMAC = toSend.MAC;
-    Serial.printf("sending: %s\n", packet);
+    Serial.printf("sending: %s, length: %d\n", packet.c_str(), packet.size());
     lora->beginPacket();
     lora->write(destination);
     lora->write(localAddress);
@@ -72,13 +72,14 @@ void LoraManager::SendMessage() {
     lora->endPacket();
     count_sent++;
     LoraDisplay(localAddress, destination, room, packet);
+    lora->receive();
   } else {
     delete BLEScanner::filter;
     BLEScanner::filter = new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
     if (lastMAC.empty() == false) {
       std::string packet = lastMAC;
       packet.append(" -100");
-      Serial.printf("sending: %s\n", packet);
+      Serial.printf("sending: %s\n", packet.c_str());
       lora->beginPacket();
       lora->write(destination);
       lora->write(localAddress);
@@ -89,6 +90,7 @@ void LoraManager::SendMessage() {
       lora->endPacket();
       count_sent++;
       LoraDisplay(localAddress, destination, room, packet);
+      lora->receive();
     }
   }
 }

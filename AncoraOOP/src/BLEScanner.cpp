@@ -1,6 +1,7 @@
 #include "BLEScanner.h"
+message toSendB;
 QueueHandle_t BLEScanner::listaMessaggi =
-    xQueueCreate(10, sizeof(struct message));
+    xQueueCreate(25, sizeof(struct message));
 SimpleKalmanFilter *BLEScanner::filter =
     new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
 class ScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
@@ -9,11 +10,10 @@ class ScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
 
 void ScanCallbacks::onResult(NimBLEAdvertisedDevice *advertisedDevice) {
   if (advertisedDevice->getName().compare("ble-tag") == 0) {
-    message toSend;
-    strcpy(toSend.MAC, advertisedDevice->getAddress().toString().c_str());
-    toSend.rssi =
+    strcpy(toSendB.MAC, advertisedDevice->getAddress().toString().c_str());
+    toSendB.rssi =
         (int)BLEScanner::filter->updateEstimate(advertisedDevice->getRSSI());
-    xQueueSendFromISR(BLEScanner::listaMessaggi, &toSend, NULL);
+    xQueueSendFromISR(BLEScanner::listaMessaggi, &toSendB, NULL);
   }
 }
 
@@ -22,7 +22,7 @@ void BLEScanner::SetupBleScanner() {
   NimBLEScan *pBLEScan = NimBLEDevice::getScan();
   pBLEScan->setAdvertisedDeviceCallbacks(new ScanCallbacks(), true);
   pBLEScan->setActiveScan(true);
-  pBLEScan->setInterval(100);
-  pBLEScan->setWindow(99);
+  pBLEScan->setInterval(600);
+  pBLEScan->setWindow(599);
   pBLEScan->start(0, nullptr, false);
 }

@@ -11,6 +11,7 @@ void onBtn1Released(uint8_t pinBtn) {
 void setup() {
   IoTBoard::init_serial();
   IoTBoard::init_buttons();
+  IoTBoard::init_display();
   buttons->onBtn1Release(onBtn1Released);
   loraInstance->Setup();
   loraInstance->SetMillis(500);

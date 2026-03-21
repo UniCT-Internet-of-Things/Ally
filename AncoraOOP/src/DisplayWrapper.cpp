@@ -6,5 +6,6 @@ void LoraDisplay(byte localAddress, byte destination, byte room,
   display->println("WORKING");
   display->printf("ID: %d\n", localAddress);
   display->printf("Gateway: %d\n", destination);
-  display->printf("M: %s\n", packet);
+  display->printf("M: %s\n", packet.c_str());
+  display->display();
 }

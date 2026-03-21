@@ -22,7 +22,7 @@ void BLEScanner::SetupBleScanner() {
   NimBLEScan *pBLEScan = NimBLEDevice::getScan();
   pBLEScan->setAdvertisedDeviceCallbacks(new ScanCallbacks(), true);
   pBLEScan->setActiveScan(true);
-  pBLEScan->setInterval(600);
-  pBLEScan->setWindow(599);
+  pBLEScan->setInterval(200);
+  pBLEScan->setWindow(199);
   pBLEScan->start(0, nullptr, false);
 }

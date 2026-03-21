@@ -14,7 +14,7 @@ void setup() {
   IoTBoard::init_display();
   buttons->onBtn1Release(onBtn1Released);
   loraInstance->Setup();
-  loraInstance->SetMillis(500);
+  loraInstance->SetMillis(3000);
   xTaskCreate(DaemonWrapper, "loraDaemon", 2048, loraInstance, 1,
               &loraDaemonHandle);
 }

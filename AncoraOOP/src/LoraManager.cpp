@@ -4,7 +4,6 @@ byte LoraManager::localAddress = 0;
 byte LoraManager::destination = 0;
 byte LoraManager::room = 0;
 message toSend;
-void onLoraReceive(int packetSize) {}
 void LoraManager::Setup() {
   loraPreferences.begin("lora", false);
   switch (currentState) {
@@ -15,8 +14,6 @@ void LoraManager::Setup() {
     if (localAddress != 0x00 && destination != 0x00 && room != 0x00) {
       IoTBoard::init_spi();
       if (IoTBoard::init_lora()) {
-        lora->onReceive(onLoraReceive);
-        lora->receive();
         currentState = WORKING;
         scanner.SetupBleScanner();
         loraPreferences.end();
@@ -55,42 +52,32 @@ void LoraManager::Daemon() {
     break;
   }
 }
+void LoraManager::LoraSend(std::string packet) {
+  lora->beginPacket();
+  lora->write(destination);
+  lora->write(localAddress);
+  lora->write(room);
+  lora->write(count_sent);
+  lora->write(packet.length());
+  lora->write((const uint8_t *)packet.c_str(), packet.length());
+  lora->endPacket();
+  count_sent++;
+  LoraDisplay(localAddress, destination, room, packet);
+}
 void LoraManager::SendMessage() {
-  if (xQueueReceive(BLEScanner::listaMessaggi, &toSend, pdMS_TO_TICKS(500)) ==
+  if (xQueueReceive(BLEScanner::listaMessaggi, &toSend, pdMS_TO_TICKS(400)) ==
       pdPASS) {
     std::string packet = toSend.MAC;
     packet.append(' ' + std::to_string(toSend.rssi));
     lastMAC = toSend.MAC;
-    Serial.printf("sending: %s, length: %d\n", packet.c_str(), packet.size());
-    lora->beginPacket();
-    lora->write(destination);
-    lora->write(localAddress);
-    lora->write(room);
-    lora->write(count_sent);
-    lora->write(packet.length());
-    lora->write((const uint8_t *)packet.c_str(), packet.length());
-    lora->endPacket();
-    count_sent++;
-    LoraDisplay(localAddress, destination, room, packet);
-    lora->receive();
+    LoraSend(packet);
   } else {
     delete BLEScanner::filter;
     BLEScanner::filter = new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
     if (lastMAC.empty() == false) {
       std::string packet = lastMAC;
       packet.append(" -100");
-      Serial.printf("sending: %s\n", packet.c_str());
-      lora->beginPacket();
-      lora->write(destination);
-      lora->write(localAddress);
-      lora->write(room);
-      lora->write(count_sent);
-      lora->write(packet.length());
-      lora->write((const uint8_t *)packet.c_str(), packet.length());
-      lora->endPacket();
-      count_sent++;
-      LoraDisplay(localAddress, destination, room, packet);
-      lora->receive();
+      LoraSend(packet);
     }
   }
 }

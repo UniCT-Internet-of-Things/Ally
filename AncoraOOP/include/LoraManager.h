@@ -11,6 +11,7 @@ private:
   Preferences loraPreferences;
   void Config();
   void SendMessage();
+  void LoraSend(std::string packet);
   std::string lastMAC = "";
   BLEScanner scanner;
 

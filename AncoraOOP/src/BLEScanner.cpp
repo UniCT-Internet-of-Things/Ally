@@ -1,7 +1,7 @@
 #include "BLEScanner.h"
 message toSendB;
 QueueHandle_t BLEScanner::listaMessaggi =
-    xQueueCreate(15, sizeof(struct message));
+    xQueueCreate(5, sizeof(struct message));
 SimpleKalmanFilter *BLEScanner::filter =
     new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
 class ScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
@@ -22,7 +22,7 @@ void BLEScanner::SetupBleScanner() {
   NimBLEScan *pBLEScan = NimBLEDevice::getScan();
   pBLEScan->setAdvertisedDeviceCallbacks(new ScanCallbacks(), true);
   pBLEScan->setActiveScan(true);
-  pBLEScan->setInterval(100);
-  pBLEScan->setWindow(99);
+  pBLEScan->setInterval(400);
+  pBLEScan->setWindow(399);
   pBLEScan->start(0, nullptr, false);
 }

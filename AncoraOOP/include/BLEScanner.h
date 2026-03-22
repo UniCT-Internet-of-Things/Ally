@@ -2,7 +2,7 @@
 #define BLESCANNER_H
 #include <NimBLEDevice.h>
 #include <SimpleKalmanFilter.h>
-#define UNCERTAINTY 1
+#define UNCERTAINTY 10
 
 struct message {
   char MAC[18];

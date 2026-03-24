@@ -1,5 +1,7 @@
 #include "BLEScanner.h"
+
 message toSendB;
+
 QueueHandle_t BLEScanner::listaMessaggi =
     xQueueCreate(5, sizeof(struct message));
 SimpleKalmanFilter *BLEScanner::filter =

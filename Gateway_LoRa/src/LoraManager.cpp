@@ -61,7 +61,7 @@ void onLoraReceive(int packetSize) {
   }
 
   if (incomingLength != incoming.length()) {
-    Serial.println("Errore: lunghezza pacchetto non corrispondente");
+    // Serial.println("Errore: lunghezza pacchetto non corrispondente");
     return;
   }
 

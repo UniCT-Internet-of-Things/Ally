@@ -10,10 +10,13 @@ void NNManager::CicleDevices() {
       for (auto roomIterator = MACit->roomsData.begin();
            roomIterator != MACit->roomsData.end(); ++roomIterator) {
         int result = tf.predictClass(roomIterator->anchorRSSI);
-        if(roomIterator->anchorRSSI[0] == -100.0 && roomIterator->anchorRSSI[1] == -100.0 && roomIterator->anchorRSSI[2] == -100.0 && roomIterator->anchorRSSI[3] == -100.0){
+        Serial.printf("%: %.4f\n", tf.predict(roomIterator->anchorRSSI));
+        if (roomIterator->anchorRSSI[0] == -100.0 &&
+            roomIterator->anchorRSSI[1] == -100.0 &&
+            roomIterator->anchorRSSI[2] == -100.0 &&
+            roomIterator->anchorRSSI[3] == -100.0) {
           SendToServer(MACit->MAC, -(roomIterator->roomIndex));
-        }
-        else if (result == 0) { // dentro la stanza
+        } else if (result == 0) { // dentro la stanza
           SendToServer(MACit->MAC, roomIterator->roomIndex);
         } else if (result == 1) {
           SendToServer(MACit->MAC, -(roomIterator->roomIndex));

@@ -75,10 +75,5 @@ void LoraManager::SendMessage() {
   } else {
     delete BLEScanner::filter;
     BLEScanner::filter = new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
-    if (lastMAC.empty() == false) {
-      std::string packet = lastMAC;
-      packet.append(" -100");
-      LoraSend(packet);
-    }
   }
 }

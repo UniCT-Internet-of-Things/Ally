@@ -15,6 +15,7 @@ void SetupWifi() {
       ClientPreferences.begin("loraConfig", false);
       ClientPreferences.clear();
       ClientPreferences.end();
+      ESP.restart();
     }
     Serial.print(".");
     delay(500);

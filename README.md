@@ -156,4 +156,3 @@ Ricezione MAC address
 - Emiliano Di Fazio
 - Kim Joy Randazzo
 - Santo Alessandro Sciacca
-

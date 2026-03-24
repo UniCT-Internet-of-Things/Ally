@@ -16,6 +16,7 @@ struct loraMessage {
   byte room = 0;
   int achorIndex = 0;
   float rssi = 0;
+  unsigned long lastUpdate;
 };
 // Array di dimensione fissa per il training è per la stampa in csv
 extern float anchor_rssi[4];

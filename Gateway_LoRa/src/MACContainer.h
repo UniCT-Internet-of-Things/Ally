@@ -12,6 +12,7 @@ class MACContainer {
 public:
   String MAC;
   std::vector<roomData> roomsData;
+  unsigned long lastSeen;
   void AddRoom(int index);
   roomData *GetRoom(int index);
 };

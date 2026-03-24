@@ -73,6 +73,7 @@ void onLoraReceive(int packetSize) {
   received.room = incoming_room;
   received.achorIndex = getAnchorIndex(sender);
   received.rssi = incoming.substring(incoming.indexOf(' ')).toFloat();
+  received.lastUpdate = millis();
   anchor_rssi[received.achorIndex] =
       incoming.substring(incoming.indexOf(' ')).toFloat();
   // manda alla lista
@@ -101,6 +102,7 @@ void writeOnVector(loraMessage &toSave) {
       found->MAC = toSave.MAC;
       MACList.push_back(*found);
     }
+    found->lastSeen = toSave.lastUpdate;
     found->AddRoom(toSave.room);
     found->GetRoom(toSave.room)->anchorRSSI[toSave.achorIndex] = toSave.rssi;
     xSemaphoreGive(semaforo);

@@ -8,12 +8,13 @@ struct message {
   char MAC[18];
   int rssi;
 };
-class BLEScanner {
-public:
-  static QueueHandle_t listaMessaggi;
-  static SimpleKalmanFilter *filter;
-  void SetupBleScanner();
 
-private:
+class BLEScanner {
+  public:
+    static QueueHandle_t listaMessaggi;
+    static SimpleKalmanFilter *filter;
+    void SetupBleScanner();
+
+  private:
 };
 #endif

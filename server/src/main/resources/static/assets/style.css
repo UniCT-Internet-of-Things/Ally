@@ -1,4 +1,6 @@
-/* --- CONFIGURAZIONE VARIABILI --- */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
 :root {
     --bg-color: #f1f5f9;
     --card-bg: #ffffff;
@@ -8,24 +10,36 @@
     --text-muted: #64748b;
     --accent-green: #22c55e;
     --border-color: #e2e8f0;
+    
+    /* Semantic Colors per gli stati dei dispositivi */
+    --status-absent-bg: #e2e8f0;
+    --status-absent-text: #64748b;
+    --status-room-bg: #dcfce7;
+    --status-room-text: #166534;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-font-smoothing: antialiased;
 }
 
 body {
-    font-family: 'Inter', -apple-system, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: var(--bg-color);
     margin: 0;
     color: var(--text-main);
+    line-height: 1.5;
 }
 
-/* --- NAVBAR E ALLINEAMENTO --- */
+/* --- NAVIGATION SYSTEM --- */
 nav {
     background-color: var(--nav-bg);
     color: white;
-    padding: 0.7rem 0;
+    padding: 0.75rem 0;
     position: sticky;
     top: 0;
-    z-index: 100;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
 }
 
 .nav-content {
@@ -34,152 +48,183 @@ nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 20px;
+    padding: 0 24px;
 }
 
 .nav-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
+    transition: opacity 0.2s;
 }
 
-/* Maschera Circolare per il Logo */
+.nav-left:hover {
+    opacity: 0.9;
+}
+
 .logo-mask {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.232);
+    background: rgba(255, 255, 255, 0.15);
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid rgba(255,255,255,0.2);
+    border: 1.5px solid rgba(255, 255, 255, 0.2);
     flex-shrink: 0;
 }
 
 .logo-mask img {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Adatta l'immagine alla maschera senza deformarla */
+    object-fit: contain;
+    padding: 4px;
 }
 
 a {
-      text-decoration:none;
-   }
+    text-decoration: none;
+    color: inherit;
+}
 
 nav h1 {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     margin: 0;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.025em;
     font-weight: 700;
     white-space: nowrap;
 }
 
-/* --- BARRA DI RICERCA NELLA NAV --- */
+/* SEARCH COMPONENT */
 .nav-search form {
     display: flex;
     align-items: center;
-    background: rgba(255,255,255,0.1);
+    background: rgba(255, 255, 255, 0.08);
     border-radius: 8px;
-    padding: 4px 12px;
-    border: 1px solid rgba(255,255,255,0.1);
-    transition: all 0.2s ease;
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .nav-search form:focus-within {
-    background: rgba(255,255,255,0.15);
+    background: rgba(255, 255, 255, 0.12);
     border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
 }
 
 .nav-search input {
     background: transparent;
     border: none;
     color: white;
-    padding: 4px 8px;
+    padding: 2px 8px;
     outline: none;
-    font-size: 0.85rem;
-    width: 180px;
+    font-size: 0.9rem;
+    width: 200px;
+}
+
+.nav-search input::placeholder {
+    color: rgba(255, 255, 255, 0.4);
 }
 
 .nav-search button {
     background: transparent;
     border: none;
-    color: rgba(255,255,255,0.5);
+    color: rgba(255, 255, 255, 0.6);
     cursor: pointer;
     display: flex;
     align-items: center;
-    padding: 0;
+    padding: 2px;
 }
 
 .btn-reset-nav {
-    color: white;
-    text-decoration: none;
-    font-size: 1.2rem;
-    margin-left: 8px;
-    opacity: 0.6;
+    color: #ef4444;
+    font-size: 1.3rem;
+    margin-left: 10px;
+    font-weight: bold;
     line-height: 1;
 }
 
-.btn-reset-nav:hover { opacity: 1; }
-
-/* --- INDICATORE DI STATO --- */
+/* LIVE STATUS COMPONENT */
 .status-indicator {
     display: flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(34, 197, 94, 0.1);
-    padding: 4px 12px;
+    gap: 10px;
+    background: rgba(34, 197, 94, 0.08);
+    padding: 6px 14px;
     border-radius: 20px;
-    border: 1px solid rgba(34, 197, 94, 0.2);
+    border: 1px solid rgba(34, 197, 94, 0.15);
 }
 
 .dot {
-    height: 8px;
-    width: 8px;
+    height: 10px;
+    width: 10px;
     background-color: var(--accent-green);
     border-radius: 50%;
-    box-shadow: 0 0 8px var(--accent-green);
+    position: relative;
+}
+
+.dot::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-color: var(--accent-green);
+    border-radius: 50%;
+    animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes ping {
+    75%, 100% { transform: scale(2.5); opacity: 0; }
 }
 
 .status-text {
     font-size: 0.75rem;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--accent-green);
     text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
-/* --- CORPO PAGINA E TABELLA --- */
+/* --- LAYOUT & DATA COMPONENTS --- */
 main {
     max-width: 1200px;
-    margin: 30px auto;
-    padding: 0 20px;
+    margin: 40px auto;
+    padding: 0 24px;
 }
 
 .card {
     background: var(--card-bg);
-    border-radius: 16px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
     overflow: hidden;
     border: 1px solid var(--border-color);
 }
 
 .card-header {
-    padding: 20px 25px;
+    padding: 24px 30px;
     border-bottom: 1px solid var(--border-color);
     display: flex;
     justify-content: space-between;
     align-items: center;
+    background: #fafcfd;
 }
 
 .card-header h2 {
     margin: 0;
-    font-size: 1.1rem;
+    font-size: 1.2rem;
+    font-weight: 700;
     color: var(--text-main);
 }
 
 #last-refresh-time {
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* TABLE STYLES */
+.table-container {
+    overflow-x: auto;
 }
 
 table {
@@ -189,47 +234,77 @@ table {
 
 th {
     background: #f8fafc;
-    padding: 14px 25px;
+    padding: 16px 30px;
     text-align: left;
-    font-size: 11px;
+    font-size: 0.7rem;
     text-transform: uppercase;
     color: var(--text-muted);
-    letter-spacing: 0.05em;
+    letter-spacing: 0.075em;
     font-weight: 700;
 }
 
 td {
-    padding: 16px 25px;
+    padding: 18px 30px;
     border-bottom: 1px solid #f1f5f9;
 }
 
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover {
+    background-color: #fcfdfe;
+}
+
+/* ASSET IDENTIFIERS */
 .mac-address {
     font-family: 'JetBrains Mono', monospace;
     background: #f1f5f9;
-    padding: 4px 10px;
-    border-radius: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
     color: var(--primary-color);
     font-weight: 600;
     font-size: 0.9rem;
+    border: 1px solid #e2e8f0;
 }
 
 .stanza-badge {
-    background: #dcfce7;
-    color: #166534;
-    padding: 4px 14px;
-    border-radius: 30px;
-    font-size: 0.8rem;
+    display: inline-block;
+    background: var(--status-room-bg);
+    color: var(--status-room-text);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
     font-weight: 700;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+/* Stato differenziale specifico per assenza segnale */
+.stanza-badge[style*="background-color: #e2e8f0"] {
+    background-color: var(--status-absent-bg) !important;
+    color: var(--status-absent-text) !important;
+    font-style: italic;
+    opacity: 0.8;
 }
 
 .time-cell {
     color: var(--text-muted);
     font-size: 0.9rem;
+    font-weight: 500;
 }
 
 .empty-state {
-    padding: 60px 20px;
+    padding: 80px 24px;
     text-align: center;
     color: var(--text-muted);
+    font-weight: 500;
     font-style: italic;
+    font-size: 1rem;
+}
+
+/* RESPONSIVENESS */
+@media (max-width: 768px) {
+    .nav-content { flex-direction: column; gap: 15px; padding: 15px; }
+    .nav-search input { width: 100%; }
+    main { margin: 20px auto; }
 }

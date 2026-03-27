@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>IoT Localization Hub - Dashboard</title>
     
-    
     <!-- CSS posizionato in static/assets/style.css -->
     <link rel="icon" th:href="@{/assets/logo.png}">
     <link rel="stylesheet" th:href="@{/assets/style.css}">
@@ -22,9 +21,7 @@
             <!-- Lato Sinistro: Logo Mascherato + Titolo -->
             <a href="/home"><div class="nav-left">
                 <div class="logo-mask">
-                    
-                        <img th:src="@{/assets/logo.png}" alt="Logo IoT">
-                    
+                    <img th:src="@{/assets/logo.png}" alt="Logo IoT">
                 </div>
                 <h1 style="color: aliceblue;">IOT CATANIA LOCALIZATION HUB</h1>
             </div></a>
@@ -76,7 +73,11 @@
                                 <span class="mac-address" th:text="${d.mac}"></span>
                             </td>
                             <td>
-                                <span class="stanza-badge" th:text="${'Aula ' + d.stanza}"></span>
+                                <!-- Se la stanza è 0, mostriamo 'Assente' (Logica Differenziale concordata) -->
+                                <span th:if="${d.stanza == 0}" class="stanza-badge" style="background-color: #e2e8f0; color: #64748b;">Assente</span>
+                                
+                                <!-- Se la stanza è > 0, mostriamo l'aula (supporta 3+ cifre) -->
+                                <span th:if="${d.stanza > 0}" class="stanza-badge" th:text="${'Aula ' + d.stanza}"></span>
                             </td>
                             <td class="time-cell" th:text="${#dates.format(new java.util.Date(d.lastSeen), 'HH:mm:ss')}"></td>
                         </tr>
@@ -84,7 +85,7 @@
                         <!-- Mostrato quando non ci sono dati o il filtro non trova nulla -->
                         <tr th:if="${#lists.isEmpty(dispositivi)}">
                             <td colspan="3" class="empty-state">
-                                In attesa di segnali dai sensori (Porta 5555)...
+                                In attesa di segnali dai sensori (Porta 5555 TCP)...
                             </td>
                         </tr>
                     </tbody>
@@ -93,7 +94,7 @@
         </div>
     </main>
 
-    <!-- Script JS per aggiornamento orario e refresh -->
+    <!-- Script JS per aggiornamento orario e refresh via WebSocket -->
     <script th:src="@{/assets/main.js}"></script>
 </body>
 </html>

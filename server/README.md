@@ -7,8 +7,9 @@ This server is the central orchestrator of a hybrid indoor tracking system mergi
 
 ## Features
 
-- UDP Data Inbound (Port 5555): High-speed reception of JSON packets from ESP32 hardware.
+- TCP Data Inbound (Port 5555): Reliable reception of JSON frames from IoT Gateways via TCP sockets, replacing legacy UDP for guaranteed data integrity.
 - Smart Persistence (Upsert): MariaDB uses the MAC Address as the Primary Key, automatically updating existing sensor records to prevent duplicates.
+- Differential Logic: Intelligent "room exit" management using negative indices (e.g., -393 to signal that a device has left Room 393).
 - Real-Time WebSockets: Instant synchronization between the server and the web dashboard. Updates occur without page refreshes.
 - REST API for Digital Twin: Dedicated endpoints for Godot Engine integration (WASM/HTML5 export).
 - Modern UI: Clean dashboard featuring filtered search, online/offline status detection, and dynamic visualization.
@@ -17,7 +18,7 @@ This server is the central orchestrator of a hybrid indoor tracking system mergi
 
 ## System Architecture
 #### Three-layer model:
-    1. Edge Layer (Hardware): ESP32 boards scan the radio environment and transmit JSON via UDP.
+    1. Edge Layer (Hardware): ESP32 boards scan the radio environment and transmit JSON via TCP.
     2. Orchestration Layer (Spring Boot): Processes incoming signals, stabilizes data via logic filters, and manages database persistence.
     3. Visualization Layer (Frontend): HTML5/Vanilla JS Dashboard and Godot 3D Map synchronized via WebSocket.
 ## Technical Requirements
@@ -67,7 +68,7 @@ Navigate to the project root and run:
 ### 4. Testing
 To simulate a hardware device sending data, run this command from your terminal:
 ```
-echo -n '{"MAC":"AA:BB:CC:DD:EE:FF", "stanza":5}' | nc -u -w1 localhost 5555
+echo '{"MAC":"AA:BB:CC:DD:EE:FF", "stanza":393}' | nc localhost 5555
 ```
 
 
@@ -92,6 +93,8 @@ echo -n '{"MAC":"AA:BB:CC:DD:EE:FF", "stanza":5}' | nc -u -w1 localhost 5555
 - CORS Policy: Enabled (@CrossOrigin) to allow seamless integration with Godot WebAssembly.
 
 - Data Integrity: Unique MAC address constraints prevent database pollution.
+
+- MAC Validation: Integrated Regex filter in the TCP service to discard malformed or corrupted hardware packets.
 ## Authors
 
 - [@Gamessmile](https://www.github.com/Gamessmile)

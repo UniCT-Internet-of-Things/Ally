@@ -2,6 +2,21 @@
 
 message toSendB;
 
+float normalizeRssi(int rssi) {
+  float min = -100;
+  float max = -30;
+  
+  float normalized = (rssi - min) / (max - min);
+
+  if(normalized > 1.0f){
+    return 1.0f;
+  }else if(normalized < 0.0f){
+    return 0.0f;
+  }
+
+  return normalized;
+}
+
 QueueHandle_t BLEScanner::listaMessaggi =
     xQueueCreate(5, sizeof(struct message));
 SimpleKalmanFilter *BLEScanner::filter =
@@ -15,6 +30,7 @@ void ScanCallbacks::onResult(NimBLEAdvertisedDevice *advertisedDevice) {
     strcpy(toSendB.MAC, advertisedDevice->getAddress().toString().c_str());
     toSendB.rssi =
         (int)BLEScanner::filter->updateEstimate(advertisedDevice->getRSSI());
+    toSendB.rssi = normalizeRssi(toSendB.rssi);
     xQueueSendFromISR(BLEScanner::listaMessaggi, &toSendB, NULL);
   }
 }

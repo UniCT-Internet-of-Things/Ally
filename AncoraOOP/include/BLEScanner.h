@@ -6,7 +6,7 @@
 
 struct message {
   char MAC[18];
-  int rssi;
+  float rssi;
 };
 
 class BLEScanner {

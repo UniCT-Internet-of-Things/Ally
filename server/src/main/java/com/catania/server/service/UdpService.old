@@ -2,9 +2,8 @@ package com.catania.server.service;
 
 import java.net.DatagramPacket;
 import java.net.DatagramSocket;
-import java.util.regex.*;
-
-import org.springframework.stereotype.Service;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import com.catania.server.config.DeviceWebSocketHandler;
 import com.catania.server.model.Device;
@@ -19,7 +18,9 @@ import tools.jackson.databind.ObjectMapper;
  * e notifica i client connessi via WebSocket.
  */
 
-@Service
+
+
+//@Service DISABLED
 public class UdpService {
 
     private final DeviceRepository repository;

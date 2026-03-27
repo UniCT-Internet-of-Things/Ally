@@ -1,7 +1,7 @@
 /**
  * main.js - Il "cervello" del browser
  * Questo script si collega al server tramite WebSocket (ws://)
- * e ricarica la pagina solo quando arriva un nuovo dato UDP.
+ * e ricarica la pagina solo quando arriva un nuovo dato TCP.
  */
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -9,22 +9,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const timeDisplay = document.getElementById('last-refresh-time');
     if (timeDisplay) {
-        timeDisplay.innerText = 'Ultimo segnale: ' + new Date().toLocaleTimeString();
+        timeDisplay.innerText = 'Sync: ' + new Date().toLocaleTimeString();
     }
 
-
+    // Collegamento al WebSocket gestito dal server Spring Boot
     const socket = new WebSocket('ws://' + window.location.host + '/ws/updates');
 
     socket.onopen = function() {
-        console.log("[WS] Connesso! Il browser ora ascolta i pacchetti UDP...");
+        console.log("[WS] Connesso! Il browser ora ascolta i pacchetti TCP...");
     };
 
     socket.onmessage = function(event) {
-        const data = JSON.parse(event.data);
-        console.log("[WS] Nuovo dato ricevuto per il MAC: " + data.MAC);
-        
-
-        window.location.reload();
+        try {
+            const data = JSON.parse(event.data);
+            console.log("[WS] Nuovo dato ricevuto per il MAC: " + (data.mac || data.MAC));
+            
+            // Forza il ricaricamento della pagina per mostrare i dati aggiornati dal DB
+            window.location.reload();
+        } catch (e) {
+            console.error("[WS] Errore nel parsing dei dati ricevuti.");
+        }
     };
 
     socket.onclose = function() {

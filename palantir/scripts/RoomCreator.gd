@@ -46,7 +46,7 @@ func addRoom(roomName: String, sizeX: float, sizeZ: float, roomPosition: Vector3
 	elif(data_received.stanza == 0):
 		for i in range(roomList.size()):
 			roomList[i].removeDevice(data_received.MAC)
-			roomTree.update()
+		roomTree.update()
 func serializeAndSave()->void:
 	var save_file = FileAccess.open(SAVE_FILE, FileAccess.WRITE)
 	for i in range(roomList.size()):

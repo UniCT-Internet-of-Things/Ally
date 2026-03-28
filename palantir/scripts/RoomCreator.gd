@@ -27,7 +27,7 @@ func findItem(roomName:String)->Room:
 func addRoom(roomName: String, sizeX: float, sizeZ: float, roomPosition: Vector3, level_: String) -> void:
 	var found = false
 	var toAdd
-	if(data_received.stanza >= 0):
+	if(data_received.stanza > 0):
 		for i in range(roomList.size()):
 			if(roomList[i].etichetta.contains(var_to_str(int(data_received.stanza)))):
 				found = true
@@ -43,11 +43,10 @@ func addRoom(roomName: String, sizeX: float, sizeZ: float, roomPosition: Vector3
 			toAdd.addDevice(data_received.MAC)
 			roomList.append(toAdd)
 			roomTree.update()
-	else:
+	elif(data_received.stanza == 0):
 		for i in range(roomList.size()):
-			if(roomList[i].etichetta.contains(var_to_str(int(-data_received.stanza)))):
-				roomList[i].removeDevice(data_received.MAC)
-				roomTree.update()
+			roomList[i].removeDevice(data_received.MAC)
+			roomTree.update()
 func serializeAndSave()->void:
 	var save_file = FileAccess.open(SAVE_FILE, FileAccess.WRITE)
 	for i in range(roomList.size()):

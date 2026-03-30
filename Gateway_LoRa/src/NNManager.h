@@ -11,6 +11,7 @@
 class NNManager {
 private:
   Eloquent::TinyML::TfLite<TF_NUM_INPUTS, TF_NUM_OUTPUTS, ARENA_SIZE> tf;
+  void ResetRoom(float *ancore);
 
 public:
   void NNSetup();

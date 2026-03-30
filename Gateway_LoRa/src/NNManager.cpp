@@ -4,6 +4,11 @@ void NNManager::NNSetup() {
     Serial.print("unable to start model\n");
   }
 }
+void NNManager::ResetRoom(float *ancore) {
+  for (int i = 0; i < 4; i++) {
+    ancore[i] = -1;
+  }
+}
 void NNManager::CicleDevices() {
   if (xSemaphoreTake(semaforo, 100) == pdTRUE) {
     for (auto MACit = MACList.begin(); MACit != MACList.end();) {
@@ -11,12 +16,12 @@ void NNManager::CicleDevices() {
         for (auto roomIterator = MACit->roomsData.begin();
              roomIterator != MACit->roomsData.end(); ++roomIterator) {
           int result = tf.predictClass(roomIterator->anchorRSSI);
-          Serial.printf("%: %.4f\n", tf.predict(roomIterator->anchorRSSI));
           if (result == 0) { // dentro la stanza
             SendToServer(MACit->MAC, roomIterator->roomIndex);
           } else if (result == 1) {
             SendToServer(MACit->MAC, -(roomIterator->roomIndex));
           }
+          ResetRoom(roomIterator->anchorRSSI);
         }
         ++MACit;
       } else {

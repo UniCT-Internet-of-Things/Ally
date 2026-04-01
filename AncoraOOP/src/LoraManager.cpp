@@ -89,8 +89,5 @@ void LoraManager::SendMessage() {
     packet.append(' ' + std::to_string(toSend.rssi));
     lastMAC = toSend.MAC;
     LoraSend(packet);
-  } else {
-    delete BLEScanner::filter;
-    BLEScanner::filter = new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
   }
 }

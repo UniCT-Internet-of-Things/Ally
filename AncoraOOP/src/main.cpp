@@ -24,10 +24,11 @@ void setup() {
   loraInstance->Setup();
   loraInstance->SetMillis(500);
 
-  xTaskCreate(DaemonWrapper, "loraDaemon", 2048, loraInstance, 1,
+  xTaskCreate(DaemonWrapper, "loraDaemon", 8192, loraInstance, 1,
               &loraDaemonHandle);
 }
 
 void loop() { 
   buttons->update(); 
+  vTaskDelay(10 / portTICK_PERIOD_MS);
 }

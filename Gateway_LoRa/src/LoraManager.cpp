@@ -12,7 +12,7 @@ int disp_rssi = 0;
 std::vector<MACContainer> MACList;
 QueueHandle_t listaMessaggi = xQueueCreate(15, sizeof(struct loraMessage));
 SemaphoreHandle_t semaforo = xSemaphoreCreateMutex();
-float anchor_rssi[4] = {-100, -100, -100, -100};
+float anchor_rssi[4] = {-1, -1, -1, -1};
 loraMessage received;
 // associa all'id dell' ancora un idice dell'arrai rssi, la logica è stanza 1
 // ancora 1 -> 0x11, stanza 2 ancora 1 -> 0x21
@@ -21,13 +21,13 @@ int getAnchorIndex(byte senderId) { return ((senderId % 4) + 4) % 4; }
 // azzera i valori di rssi per una nuova lettura...
 void resetAnchorData() {
   for (int i = 0; i < 4; i++) {
-    anchor_rssi[i] = -100;
+    anchor_rssi[i] = -1;
   }
 }
 
 // stampa in formato csv...
 void printCsvRow() {
-  Serial.printf("%.0f,%.0f,%.0f,%.0f\n", anchor_rssi[0], anchor_rssi[1],
+  Serial.printf("%.2f,%.2f,%.2f,%.2f\n", anchor_rssi[0], anchor_rssi[1],
                 anchor_rssi[2], anchor_rssi[3]);
   // resetta i dati dopo la stampa...
   resetAnchorData();
@@ -45,85 +45,107 @@ boolean runEvery(unsigned long interval) {
 }
 
 void onLoraReceive(int packetSize) {
-  if (packetSize == 0)
-    return;
+  if (packetSize == 0) return;
 
   byte recipient = lora->read();
   byte sender = lora->read();
   byte incoming_room = lora->read();
-
   byte incomingMsgId = lora->read();
   byte incomingLength = lora->read();
 
-  String incoming = "";
-  while (lora->available()) {
-    incoming += (char)lora->read();
+  //sostituita la string con buffer perchè IRS
+  char incoming[64];
+  int i = 0;
+  while (lora->available() && i < 63) {
+    incoming[i++] = (char)lora->read();
+  }
+  incoming[i] = '\0';
+
+  if (incomingLength != i) return;
+  if (recipient != localAddress && recipient != 255) return;
+
+  //parsing manuale
+  char* spaceIndex = strchr(incoming, ' ');
+  if (spaceIndex != nullptr) {
+    int macLen = spaceIndex - incoming;
+    if (macLen < 18) {
+      strncpy(received.MAC, incoming, macLen);
+      received.MAC[macLen] = '\0';
+    }
+    received.rssi = atof(spaceIndex + 1);
   }
 
-  if (incomingLength != incoming.length()) {
-    // Serial.println("Errore: lunghezza pacchetto non corrispondente");
-    return;
-  }
-
-  if (recipient != localAddress && recipient != 255) {
-    return;
-  }
-  // stampa in seriale...
-  strcpy(received.MAC, incoming.substring(0, incoming.indexOf(' ')).c_str());
   received.room = incoming_room;
   received.achorIndex = getAnchorIndex(sender);
-  received.rssi = incoming.substring(incoming.indexOf(' ')).toFloat();
   received.lastUpdate = millis();
-  anchor_rssi[received.achorIndex] =
-      incoming.substring(incoming.indexOf(' ')).toFloat();
-  // manda alla lista
-  xQueueSendFromISR(listaMessaggi, &received, NULL);
+  anchor_rssi[received.achorIndex] = received.rssi;
+
+  //invio alla coda
+  BaseType_t xHigherPriorityTaskWoken = pdFALSE;
+  xQueueSendFromISR(listaMessaggi, &received, &xHigherPriorityTaskWoken);
+  if (xHigherPriorityTaskWoken) {
+      portYIELD_FROM_ISR();
+  }
+
   count++;
   disp_sender = sender;
   disp_room = incoming_room;
-  disp_msg = incoming;
+  disp_msg = incoming; 
   disp_rssi = lora->packetRssi();
 
-  // va aggiornato
   display_need_update = true;
 }
+
+
 void writeOnVector(loraMessage &toSave) {
-  if (xSemaphoreTake(semaforo, 100) == pdTRUE) {
-    bool isInside = false;
-    MACContainer *found;
-    for (auto MACit = MACList.begin(); MACit != MACList.end(); ++MACit) {
-      if (MACit->MAC == toSave.MAC) {
-        isInside = true;
-        found = MACit.base();
+  if (xSemaphoreTake(semaforo, pdMS_TO_TICKS(100)) == pdTRUE) {
+    MACContainer *found = nullptr;
+    
+    //usa i puntatori per cercare
+    for (auto &mac : MACList) {
+      if (mac.MAC == String(toSave.MAC)) {
+        found = &mac;
+        break;
       }
     }
-    if (isInside == false) {
-      found = new MACContainer;
-      found->MAC = toSave.MAC;
-      MACList.push_back(*found);
+    
+    //se non lo trova lo inserisce
+    if (found == nullptr) {
+      MACContainer newContainer;
+      newContainer.MAC = String(toSave.MAC);
+      MACList.push_back(newContainer);
+      found = &MACList.back(); //ultimo elemento
     }
+    
+    //aggiorna i dati
     found->lastSeen = toSave.lastUpdate;
     found->AddRoom(toSave.room);
-    found->GetRoom(toSave.room)->anchorRSSI[toSave.achorIndex] = toSave.rssi;
+    
+    roomData* rData = found->GetRoom(toSave.room);
+    if (rData != nullptr) {
+      rData->anchorRSSI[toSave.achorIndex] = toSave.rssi;
+    }
     xSemaphoreGive(semaforo);
   } else {
-    Serial.println("altro processo in sezione critica");
+    Serial.println("Altro processo in sezione critica");
   }
 }
+
+
 void createInstances(void *pvParameters) {
   loraMessage toSave;
-  BaseType_t xStatus;
   for (;;) {
-    xStatus = xQueueReceive(listaMessaggi, &toSave, 0);
-    // Serial.printf("dati usciti dalla queue: %s, %d, %d, %.0f\n", toSave.MAC,
-    //               toSave.room, toSave.achorIndex, toSave.rssi);
-    if (xStatus == pdPASS) {
+    //prova a leggere per 10 tick
+    if (xQueueReceive(listaMessaggi, &toSave, pdMS_TO_TICKS(10)) == pdPASS) {
       writeOnVector(toSave);
     } else {
+      //se la coda è vuota si mette in pausa
+      vTaskDelay(100 / portTICK_PERIOD_MS);
     }
-    vTaskDelay(500 / portTICK_PERIOD_MS);
   }
 }
+
+
 void setupLora() {
   // Inizializzazione SPI per LoRa
   IoTBoard::init_spi();

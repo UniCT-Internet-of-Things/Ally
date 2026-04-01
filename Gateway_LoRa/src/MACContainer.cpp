@@ -1,20 +1,25 @@
 #include "MACContainer.h"
+
 void MACContainer::AddRoom(int index) {
-  bool isFound = false;
-  for (auto it = roomsData.begin(); it != roomsData.end(); ++it) {
-    if (it->roomIndex == index)
-      isFound = true;
+  //controlla la presenza della stanza
+  for (auto &room : roomsData) {
+    if (room.roomIndex == index) {
+      return; //se la trova esce
+    }
   }
-  if (isFound == false) {
-    roomData *newRoom = new roomData;
-    newRoom->roomIndex = index;
-    roomsData.push_back(*newRoom);
-  }
+  
+  // se non c'è la stanza la creo
+  roomData newRoom;
+  newRoom.roomIndex = index;
+  roomsData.push_back(newRoom);
 }
+
 roomData *MACContainer::GetRoom(int index) {
-  for (auto it = roomsData.begin(); it != roomsData.end(); ++it) {
-    if (it->roomIndex == index)
-      return it.base();
+  //passo il reference vero piuttosto che la copia
+  for (auto &room : roomsData) {
+    if (room.roomIndex == index) {
+      return &room; //ritorna l'indirizzo dell'oggetto nel vector
+    }
   }
   return nullptr;
 }

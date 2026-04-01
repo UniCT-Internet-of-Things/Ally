@@ -31,7 +31,7 @@ void ScanCallbacks::onResult(NimBLEAdvertisedDevice *advertisedDevice) {
     toSendB.rssi =
         (int)BLEScanner::filter->updateEstimate(advertisedDevice->getRSSI());
     toSendB.rssi = normalizeRssi(toSendB.rssi);
-    xQueueSendFromISR(BLEScanner::listaMessaggi, &toSendB, NULL);
+    xQueueSend(BLEScanner::listaMessaggi, &toSendB, pdMS_TO_TICKS(10));
   }
 }
 

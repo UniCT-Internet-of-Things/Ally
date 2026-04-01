@@ -27,7 +27,7 @@ void onBtn1Released(uint8_t pinBtn) {
     stopBLE();
     SetupWifi();
     neuralNetworkWrapper.NNSetup();
-    xTaskCreate(createInstances, "savingTask", 2000, NULL, 1, &savingTask);
+    xTaskCreate(createInstances, "savingTask", 8192, NULL, 1, &savingTask);
     // avvio LoRa con i nuovi parametri impostati
     setupLora();
 
@@ -94,7 +94,7 @@ void setup() {
     setupLora();
     SetupWifi();
     neuralNetworkWrapper.NNSetup();
-    xTaskCreate(createInstances, "savingTask", 2000, NULL, 1, &savingTask);
+    xTaskCreate(createInstances, "savingTask", 8192, NULL, 1, &savingTask);
     // schermata messaggio
     display->clearDisplay();
     display->setCursor(0, 0);

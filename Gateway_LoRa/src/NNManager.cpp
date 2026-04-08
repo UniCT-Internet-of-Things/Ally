@@ -6,7 +6,7 @@ void NNManager::NNSetup() {
 }
 void NNManager::ResetRoom(float *ancore) {
   for (int i = 0; i < 4; i++) {
-    ancore[i] = 0;
+    ancore[i] = 0.0f;
   }
 }
 void NNManager::CicleDevices() {
@@ -16,7 +16,7 @@ void NNManager::CicleDevices() {
         for (auto roomIterator = MACit->roomsData.begin();
              roomIterator != MACit->roomsData.end(); ++roomIterator) {
           float result = tf.predictClass(roomIterator->anchorRSSI);
-          if (result == 0) { // dentro la stanza
+          if (result == 0.0f) { // dentro la stanza
             SendToServer(MACit->MAC, roomIterator->roomIndex);
           } else if (result == 1) {
             SendToServer(MACit->MAC, 0);

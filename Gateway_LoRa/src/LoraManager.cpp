@@ -21,7 +21,7 @@ int getAnchorIndex(byte senderId) { return ((senderId % 4) + 4) % 4; }
 // azzera i valori di rssi per una nuova lettura...
 void resetAnchorData() {
   for (int i = 0; i < 4; i++) {
-    anchor_rssi[i] = 0;
+    anchor_rssi[i] = 0.0f;
   }
 }
 

@@ -12,7 +12,7 @@ int disp_rssi = 0;
 std::vector<MACContainer> MACList;
 QueueHandle_t listaMessaggi = xQueueCreate(15, sizeof(struct loraMessage));
 SemaphoreHandle_t semaforo = xSemaphoreCreateMutex();
-float anchor_rssi[4] = {-1, -1, -1, -1};
+float anchor_rssi[4] = {0, 0, 0, 0};
 loraMessage received;
 // associa all'id dell' ancora un idice dell'arrai rssi, la logica è stanza 1
 // ancora 1 -> 0x11, stanza 2 ancora 1 -> 0x21
@@ -25,8 +25,30 @@ void resetAnchorData() {
   }
 }
 
+//FUNZIONE DI TEST CON MEDIA
+float calc_media(float* array){
+  float media = 0.0f;
+  for(int i = 0; i < 4; i++){
+    media = media + array[i];
+  }
+
+  media = media / 4.0f;
+  return media;
+}
+
+void isInRoom(float* array){
+  float temp = calc_media(array);
+
+  if(temp > 0.3000){
+    Serial.println("Scheda dentro!");
+  }else{
+    Serial.println("Scheda fuori!");
+  }
+}
+
 // stampa in formato csv...
 void printCsvRow() {
+  isInRoom(anchor_rssi);
   Serial.printf("%.4f,%.4f,%.4f,%.4f\n", anchor_rssi[0], anchor_rssi[1],
                 anchor_rssi[2], anchor_rssi[3]);
   // resetta i dati dopo la stampa...

@@ -21,13 +21,13 @@ int getAnchorIndex(byte senderId) { return ((senderId % 4) + 4) % 4; }
 // azzera i valori di rssi per una nuova lettura...
 void resetAnchorData() {
   for (int i = 0; i < 4; i++) {
-    anchor_rssi[i] = -1;
+    anchor_rssi[i] = 0;
   }
 }
 
 // stampa in formato csv...
 void printCsvRow() {
-  Serial.printf("%.2f,%.2f,%.2f,%.2f\n", anchor_rssi[0], anchor_rssi[1],
+  Serial.printf("%.4f,%.4f,%.4f,%.4f\n", anchor_rssi[0], anchor_rssi[1],
                 anchor_rssi[2], anchor_rssi[3]);
   // resetta i dati dopo la stampa...
   resetAnchorData();

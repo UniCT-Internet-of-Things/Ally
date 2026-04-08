@@ -22,7 +22,7 @@ void setup() {
   buttons->onBtn1Release(onBtn1Released);
 
   loraInstance->Setup();
-  loraInstance->SetMillis(500);
+  loraInstance->SetMillis(1000);
 
   xTaskCreate(DaemonWrapper, "loraDaemon", 8192, loraInstance, 1,
               &loraDaemonHandle);

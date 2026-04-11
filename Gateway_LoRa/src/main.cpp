@@ -134,7 +134,7 @@ void loop() {
     // imposto un tempo di 2 secondi per la raccolta degli rssi da parte delle
     // ancore...
     if (runEvery(2000)) {
-      //neuralNetworkWrapper.CicleDevices();
+      neuralNetworkWrapper.CicleDevices();
 
 
       if (isPrintingCSV)

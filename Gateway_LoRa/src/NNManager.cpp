@@ -15,11 +15,11 @@ void NNManager::CicleDevices() {
       if (millis() - MACit->lastSeen < TIMEOUT) {
         for (auto roomIterator = MACit->roomsData.begin();
              roomIterator != MACit->roomsData.end(); ++roomIterator) {
-          float result = tf.predictClass(roomIterator->anchorRSSI);
-          if (result == 0.0f) { // dentro la stanza
+          float result = tf.predict(roomIterator->anchorRSSI);
+          if (result >= 0.6f) { // dentro la stanza
             SendToServer(MACit->MAC, roomIterator->roomIndex);
-          } else if (result == 1) {
-            SendToServer(MACit->MAC, 0);
+          } else {
+            SendToServer(MACit->MAC, -roomIterator->roomIndex);
           }
           Serial.println(result);
           ResetRoom(roomIterator->anchorRSSI);

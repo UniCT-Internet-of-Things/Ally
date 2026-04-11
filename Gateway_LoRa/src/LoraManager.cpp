@@ -48,7 +48,7 @@ void isInRoom(float* array){
 
 // stampa in formato csv...
 void printCsvRow() {
-  isInRoom(anchor_rssi);
+  //isInRoom(anchor_rssi);
   Serial.printf("%.4f,%.4f,%.4f,%.4f\n", anchor_rssi[0], anchor_rssi[1],
                 anchor_rssi[2], anchor_rssi[3]);
   // resetta i dati dopo la stampa...

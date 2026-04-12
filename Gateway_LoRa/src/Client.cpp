@@ -27,20 +27,20 @@ void SetupWifi() {
   });
   client.onConnect(
       [](void *arg, AsyncClient *client) { Serial.printf("Connected!\n"); });
+  client.onAck([](void *arg, AsyncClient *client, size_t len, uint32_t time) {
+    client->close();
+  });
 }
 
-
 void SendToServer(String MAC, int room) {
-  if (!client.connected()) {
-    //non blocca, se non è connesso prova al ciclo successivo
+  while (!client.connected()) {
     client.connect(serverIP.c_str(), port);
-    return; 
   }
-  
+
   JsonDocument toSend;
   toSend["MAC"] = MAC;
   toSend["stanza"] = room;
-  
+
   String temp;
   serializeJson(toSend, temp);
   client.write(temp.c_str());

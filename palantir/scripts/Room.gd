@@ -66,6 +66,6 @@ func _ready() -> void:
 	applyValues()
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	devicesLabel.text = var_to_str(deviceList.size())
+	devicesLabel.text = ("Devices: " + var_to_str(deviceList.size()))
 	applyValues()
 	pass

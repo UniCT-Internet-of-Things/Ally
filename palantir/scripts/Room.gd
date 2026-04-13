@@ -6,7 +6,7 @@ var etichetta: String
 var level: String
 var deviceList: Array[String] = []
 @export var positionInBuilding: Vector3
-
+@export var devicesLabel: Label3D
 const roomScene: PackedScene = preload("res://stanza.tscn")
 # Called when the node enters the scene tree for the first time.
 static func newRoom(etichetta_: String, sizeX_: float, sizeZ_: float, positionInBuilding_: Vector3, level_: String)->Room:
@@ -25,14 +25,6 @@ func applyValues() -> void:
 	self.global_position.x = positionInBuilding.x
 	self.global_position.z = positionInBuilding.z
 	self.global_position.y = positionInBuilding.y
-func changeColor() -> void:
-	var material = $MeshInstance3D.get_active_material(0)
-	if(deviceList.is_empty()):
-		material.albedo_color.r = 1
-		material.albedo_color.g = 0
-	else:
-		material.albedo_color.g = 1
-		material.albedo_color.r = 0
 func addDevice(mac:String)->void:
 	if(deviceList.has(mac)):
 		return
@@ -74,6 +66,6 @@ func _ready() -> void:
 	applyValues()
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	changeColor()
+	devicesLabel.text = var_to_str(deviceList.size())
 	applyValues()
 	pass

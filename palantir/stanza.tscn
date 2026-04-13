@@ -8,8 +8,9 @@
 transparency = 1
 albedo_color = Color(0, 1, 0, 0.05490196)
 
-[node name="stanza" type="Node3D" unique_id=946925364]
+[node name="stanza" type="Node3D" unique_id=946925364 node_paths=PackedStringArray("devicesLabel")]
 script = ExtResource("1_rd8x7")
+devicesLabel = NodePath("Label3D2")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1204185752]
 mesh = SubResource("PlaneMesh_qvo8e")
@@ -18,4 +19,9 @@ surface_material_override/0 = SubResource("StandardMaterial3D_8j284")
 [node name="Label3D" type="Label3D" parent="." unique_id=566306451]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
 font_size = 146
+outline_size = 6
+
+[node name="Label3D2" type="Label3D" parent="." unique_id=604700664]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0.83319736)
+font_size = 50
 outline_size = 6

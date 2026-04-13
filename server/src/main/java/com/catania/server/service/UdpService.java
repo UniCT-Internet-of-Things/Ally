@@ -5,6 +5,8 @@ import java.net.DatagramSocket;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.springframework.stereotype.Service;
+
 import com.catania.server.config.DeviceWebSocketHandler;
 import com.catania.server.model.Device;
 import com.catania.server.repository.DeviceRepository;
@@ -19,8 +21,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 
 
-
-//@Service DISABLED
+@Service
 public class UdpService {
 
     private final DeviceRepository repository;
@@ -78,11 +79,11 @@ public class UdpService {
                                 });
                         if(isValidMACAddress(toSave.getMac())){
                             // Salvataggio su MariaDB
-                            if(toSave.getStanza() > 0){
-                                repository.save(toSave);
-                            }
-                            // BROADCAST REAL-TIME: Inviamo il dato al WebSocket per la dashboard
                             wsHandler.broadcast(toSave);
+                            if(toSave.getStanza() <= 0){
+                                toSave.setStanza(0);
+                            }
+                            repository.save(toSave);
                         }
                     } catch (Exception e) {
                         System.err.println("[UDP ERROR] Formato JSON non valido: " + json);

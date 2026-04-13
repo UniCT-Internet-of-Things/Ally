@@ -3,8 +3,9 @@ String serverIP = "";
 String SSID = "";
 String password = "";
 int port = 0;
+WiFiUDP udpClient;
 Preferences ClientPreferences;
-AsyncClient client;
+//AsyncClient client;
 void SetupWifi() {
   WiFi.mode(WIFI_STA);
   WiFi.begin(SSID.c_str(), password.c_str());
@@ -20,6 +21,8 @@ void SetupWifi() {
     Serial.print(".");
     delay(500);
   }
+  udpClient.begin(port);
+  /*
   client.onDisconnect(
       [](void *arg, AsyncClient *client) { Serial.printf("Disconnected.\n"); });
   client.onError([](void *arg, AsyncClient *client, int8_t error) {
@@ -30,18 +33,23 @@ void SetupWifi() {
   client.onAck([](void *arg, AsyncClient *client, size_t len, uint32_t time) {
     client->close();
   });
+  */
 }
 
 void SendToServer(String MAC, int room) {
+  /*
   while (!client.connected()) {
     client.connect(serverIP.c_str(), port);
   }
+  */
 
   JsonDocument toSend;
   toSend["MAC"] = MAC;
   toSend["stanza"] = room;
-
+  udpClient.beginPacket(serverIP.c_str(), port);
   String temp;
   serializeJson(toSend, temp);
-  client.write(temp.c_str());
+  udpClient.print(temp.c_str());
+  udpClient.endPacket();
+  //client.write(temp.c_str());
 }

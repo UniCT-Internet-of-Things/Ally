@@ -4,6 +4,7 @@
 #include <AsyncTCP.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <WiFiUdp.h>
 extern String serverIP;
 extern String SSID;
 extern String password;

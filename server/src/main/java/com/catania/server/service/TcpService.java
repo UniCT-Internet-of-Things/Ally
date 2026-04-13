@@ -93,24 +93,22 @@ public class TcpService {
                         if (newRoom < 0) {
                             if (oldRoom == Math.abs(newRoom)) {
                                 System.out.println("[TCP INFO] Evento 'Uscita' rilevato per " + mac + " (Stanza " + oldRoom + ")");
-                                existing.setStanza(0);
                             }
-                        } else {
-                            existing.setStanza(newRoom);
                         }
+                        existing.setStanza(newRoom);
                         
                         existing.setLastSeen(System.currentTimeMillis());
                         return existing;
                     })
                     .orElseGet(() -> {
-                        if (incoming.getStanza() < 0) incoming.setStanza(0);
                         incoming.setLastSeen(System.currentTimeMillis());
                         System.out.println("[TCP NEW] Registrazione nuovo asset: " + mac);
                         return incoming;
                     });
-
-            repository.save(toSave);
             wsHandler.broadcast(toSave);
+            if(toSave.getStanza() < 0) 
+                toSave.setStanza(0);
+            repository.save(toSave);
             
             String status = (toSave.getStanza() == 0) ? "Stato: Assente" : "Aula: " + toSave.getStanza();
             System.out.println("[TCP SUCCESS] Sincronizzazione completata: " + mac + " | " + status);

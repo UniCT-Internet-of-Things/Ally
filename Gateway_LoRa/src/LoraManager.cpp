@@ -72,7 +72,6 @@ void onLoraReceive(int packetSize) {
   byte recipient = lora->read();
   byte sender = lora->read();
   byte incoming_room = lora->read();
-  byte incomingMsgId = lora->read();
   byte incomingLength = lora->read();
 
   //sostituita la string con buffer perchè IRS

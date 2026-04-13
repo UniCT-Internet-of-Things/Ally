@@ -2,7 +2,6 @@
 #include <Arduino.h>
 BLETag tag;
 TaskHandle_t TagHandle;
-TaskHandle_t ClientHandle;
 void TagDaemonWrapper(void *param) {
   while (true) {
     BLETag::Daemon(tag);
@@ -10,19 +9,10 @@ void TagDaemonWrapper(void *param) {
   }
   vTaskDelete(TagHandle);
 }
-void ClientDaemonWrapper(void *param) {
-  while (tag.GetEnum() != OPERATIONAL) {
-    ConfigClient::Daemon(tag.GetClient());
-    vTaskDelay(500 / portTICK_PERIOD_MS);
-  }
-  vTaskDelete(ClientHandle);
-}
 void setup() {
   Serial.begin(115200);
   tag.Setup();
   xTaskCreate(TagDaemonWrapper, "TagDaemon", 2048, NULL, 2, &TagHandle);
-  xTaskCreate(ClientDaemonWrapper, "ClientDaemon", 2048, NULL, 2,
-              &ClientHandle);
 }
 
 void loop() {}

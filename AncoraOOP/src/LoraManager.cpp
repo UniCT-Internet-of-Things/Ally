@@ -66,14 +66,22 @@ void LoraManager::Daemon() {
   }
 }
 
+inline uint8_t loraCRC(const uint8_t* data, size_t len) {
+  uint8_t crc = 0;
+  for (size_t i = 0; i < len; i++) crc ^= data[i];
+  return crc;
+}
+
 //funzione di invio di una stringa
 void LoraManager::LoraSend(std::string packet) {
+  uint8_t crc = loraCRC((const uint8_t *)packet.c_str(), packet.length());
   lora->beginPacket();
   lora->write(destination);
   lora->write(localAddress);
   lora->write(room);
   lora->write(packet.length());
   lora->write((const uint8_t *)packet.c_str(), packet.length());
+  lora->write(crc);
   lora->endPacket();
 }
 

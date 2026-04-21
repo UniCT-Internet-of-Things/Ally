@@ -30,6 +30,12 @@ void resetAnchorData() {
   }
 }
 
+inline uint8_t loraCRC(const uint8_t* data, size_t len) {
+  uint8_t crc = 0;
+  for (size_t i = 0; i < len; i++) crc ^= data[i];
+  return crc;
+}
+
 
 // stampa in formato csv...
 void printCsvRow() {
@@ -67,8 +73,13 @@ void onLoraReceive(int packetSize) {
   }
   incoming[i] = '\0';
 
+  byte receivedCRC = lora->available() ? lora->read() : 0;
+
   if (incomingLength != i) return;
   if (recipient != localAddress && recipient != 255) return;
+
+  byte computedCRC = loraCRC((const uint8_t*)incoming, i);
+  if (computedCRC != receivedCRC) return;
 
   //parsing manuale
   char* spaceIndex = strchr(incoming, ' ');

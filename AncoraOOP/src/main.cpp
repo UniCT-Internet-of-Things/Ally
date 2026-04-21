@@ -24,8 +24,7 @@ void setup() {
   loraInstance->Setup();
   loraInstance->SetMillis(1000);
 
-  xTaskCreate(DaemonWrapper, "loraDaemon", 8192, loraInstance, 1,
-              &loraDaemonHandle);
+  xTaskCreate(DaemonWrapper, "loraDaemon", 8192, loraInstance, 1, &loraDaemonHandle);
 }
 
 void loop() { 

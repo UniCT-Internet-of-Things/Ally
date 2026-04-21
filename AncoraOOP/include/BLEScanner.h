@@ -2,7 +2,9 @@
 #define BLESCANNER_H
 #include <NimBLEDevice.h>
 #include <SimpleKalmanFilter.h>
+
 #define UNCERTAINTY 10
+#define TARGET_DEVICE "ble_tag"
 
 struct message {
   char MAC[18];

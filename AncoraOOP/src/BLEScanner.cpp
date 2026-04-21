@@ -20,13 +20,13 @@ float normalizeRssi(int rssi) {
 QueueHandle_t BLEScanner::listaMessaggi =
     xQueueCreate(5, sizeof(struct message));
 SimpleKalmanFilter *BLEScanner::filter =
-    new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.01);
+    new SimpleKalmanFilter(UNCERTAINTY, UNCERTAINTY, 0.1);
 class ScanCallbacks : public NimBLEAdvertisedDeviceCallbacks {
   void onResult(NimBLEAdvertisedDevice *advertisedDevice);
 };
 
 void ScanCallbacks::onResult(NimBLEAdvertisedDevice *advertisedDevice) {
-  if (advertisedDevice->getName().compare("ble-tag") == 0) {
+  if (advertisedDevice->getName().compare(TARGET_DEVICE) == 0) {
     strcpy(toSendB.MAC, advertisedDevice->getAddress().toString().c_str());
     toSendB.rssi =
         (int)BLEScanner::filter->updateEstimate(advertisedDevice->getRSSI());

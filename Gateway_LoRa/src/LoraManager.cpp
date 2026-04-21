@@ -1,22 +1,27 @@
 #include "LoraManager.h"
+
 // Variabili per gli indirizzi e le stanze
 byte localAddress = 0x00;
 int count_sent = 0;
 int count = 0;
+
 // Variabili per aggiornamento display
 bool display_need_update = false;
 byte disp_sender = 0;
 byte disp_room = 0;
 String disp_msg = "";
 int disp_rssi = 0;
+
+
 std::vector<MACContainer> MACList;
 QueueHandle_t listaMessaggi = xQueueCreate(15, sizeof(struct loraMessage));
 SemaphoreHandle_t semaforo = xSemaphoreCreateMutex();
-float anchor_rssi[4] = {0, 0, 0, 0};
+float anchor_rssi[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 loraMessage received;
-// associa all'id dell' ancora un idice dell'arrai rssi, la logica è stanza 1
-// ancora 1 -> 0x11, stanza 2 ancora 1 -> 0x21
-int getAnchorIndex(byte senderId) { return ((senderId % 4) + 4) % 4; }
+
+
+
+int getAnchorIndex(byte senderId) { return senderId - 1; }
 
 // azzera i valori di rssi per una nuova lettura...
 void resetAnchorData() {
@@ -25,26 +30,6 @@ void resetAnchorData() {
   }
 }
 
-//FUNZIONE DI TEST CON MEDIA
-float calc_media(float* array){
-  float media = 0.0f;
-  for(int i = 0; i < 4; i++){
-    media = media + array[i];
-  }
-
-  media = media / 4.0f;
-  return media;
-}
-
-void isInRoom(float* array){
-  float temp = calc_media(array);
-
-  if(temp > 0.3000){
-    Serial.println("Scheda dentro!");
-  }else{
-    Serial.println("Scheda fuori!");
-  }
-}
 
 // stampa in formato csv...
 void printCsvRow() {

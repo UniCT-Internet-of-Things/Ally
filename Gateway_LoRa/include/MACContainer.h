@@ -3,7 +3,7 @@
 #include <StreamString.h>
 #include <vector>
 struct roomData {
-  float anchorRSSI[4] = {0, 0, 0, 0};
+  float anchorRSSI[4] = {0.0f, 0.0f, 0.0f, 0.0f};
   int roomIndex;
   int isInside = 0;
 };

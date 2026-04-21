@@ -75,13 +75,11 @@ void LoraManager::LoraSend(std::string packet) {
   lora->write(packet.length());
   lora->write((const uint8_t *)packet.c_str(), packet.length());
   lora->endPacket();
-  // LoraDisplay(localAddress, destination, room, packet);
 }
 
 
 void LoraManager::SendMessage() {
-  if (xQueueReceive(BLEScanner::listaMessaggi, &toSend, pdMS_TO_TICKS(1000)) ==
-      pdPASS) {
+  if (xQueueReceive(BLEScanner::listaMessaggi, &toSend, pdMS_TO_TICKS(1000)) == pdPASS) {
     std::string packet = toSend.MAC;
     packet.append(' ' + std::to_string(toSend.rssi));
     lastMAC = toSend.MAC;

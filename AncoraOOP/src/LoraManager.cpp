@@ -94,5 +94,8 @@ void LoraManager::SendMessage() {
     
     lastMAC = toSend.MAC;
     LoraSend(packet);
+
+    uint32_t randomDelay = 500 + (esp_random() % 501);
+    vTaskDelay(pdMS_TO_TICKS(randomDelay));
   }
 }

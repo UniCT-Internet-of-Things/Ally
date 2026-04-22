@@ -9,6 +9,12 @@ void NNManager::ResetRoom(float *ancore) {
     ancore[i] = 0.0f;
   }
 }
+void NNManager::ExitFromAllRooms(MACContainer &toDelete) {
+  for (auto roomIt = toDelete.roomsData.begin();
+       roomIt != toDelete.roomsData.end(); ++roomIt) {
+    SendToServer(toDelete.MAC, -(roomIt->roomIndex));
+  }
+}
 void NNManager::CicleDevices() {
   if (xSemaphoreTake(semaforo, 100) == pdTRUE) {
     for (auto MACit = MACList.begin(); MACit != MACList.end();) {
@@ -26,6 +32,7 @@ void NNManager::CicleDevices() {
         }
         ++MACit;
       } else {
+        ExitFromAllRooms(*MACit);
         MACit = MACList.erase(MACit);
       }
     }

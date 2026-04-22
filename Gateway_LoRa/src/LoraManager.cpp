@@ -68,7 +68,7 @@ void onLoraReceive(int packetSize) {
   //sostituita la string con buffer perchè IRS
   char incoming[64];
   int i = 0;
-  while (lora->available() && i < 63) {
+  while (lora->available() && i < incomingLength) {
     incoming[i++] = (char)lora->read();
   }
   incoming[i] = '\0';

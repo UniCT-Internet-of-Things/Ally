@@ -89,7 +89,9 @@ void LoraManager::LoraSend(std::string packet) {
 void LoraManager::SendMessage() {
   if (xQueueReceive(BLEScanner::listaMessaggi, &toSend, pdMS_TO_TICKS(1000)) == pdPASS) {
     std::string packet = toSend.MAC;
-    packet.append(' ' + std::to_string(toSend.rssi));
+    packet += ' ';
+    packet += std::to_string(toSend.rssi);
+    
     lastMAC = toSend.MAC;
     LoraSend(packet);
   }

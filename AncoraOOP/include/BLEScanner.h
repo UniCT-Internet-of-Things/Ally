@@ -4,7 +4,7 @@
 #include <SimpleKalmanFilter.h>
 
 #define UNCERTAINTY 10
-#define TARGET_DEVICE "ble_tag"
+#define TARGET_DEVICE "ble-tag"
 
 struct message {
   char MAC[18];

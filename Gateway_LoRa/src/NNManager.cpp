@@ -27,7 +27,10 @@ void NNManager::CicleDevices() {
           } else {
             SendToServer(MACit->MAC, -roomIterator->roomIndex);
           }
-          Serial.println(result);
+          Serial.printf(
+              "%s:[%.2f, %.2f, %.2f, %.2f]:%.2f\n", MACit->MAC.c_str(),
+              roomIterator->anchorRSSI[0], roomIterator->anchorRSSI[1],
+              roomIterator->anchorRSSI[2], roomIterator->anchorRSSI[3], result);
           ResetRoom(roomIterator->anchorRSSI);
         }
         ++MACit;

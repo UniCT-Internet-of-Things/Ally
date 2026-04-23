@@ -14,7 +14,6 @@ enum stato_t { CONFIGURAZIONE, MESSAGGIO };
 stato_t stato = CONFIGURAZIONE;
 bool isPrintingCSV = false;
 
-
 NNManager neuralNetworkWrapper;
 
 // Callback eseguita quando si rilascia il Bottone 1
@@ -24,7 +23,6 @@ void onBtn2Released(uint8_t pinBtn) {
   else
     isPrintingCSV = false;
 }
-
 
 void onBtn1Released(uint8_t pinBtn) {
   if (stato == CONFIGURAZIONE) {
@@ -130,7 +128,6 @@ void setup() {
   }
 }
 
-
 void loop() {
   buttons->update();
 
@@ -140,9 +137,8 @@ void loop() {
 
     // imposto un tempo di 2 secondi per la raccolta degli rssi da parte delle
     // ancore...
-    if (runEvery(3000)) {
+    if (runEvery(20000)) {
       neuralNetworkWrapper.CicleDevices();
-
 
       if (isPrintingCSV)
         printCsvRow();

@@ -63,7 +63,7 @@ SimpleKalmanFilter *BLEScanner::GetFilter(char *MAC) {
   }
 }
 void BLEScanner::CleanList() {
-  if (xSemaphoreTake(semaforo, pdMS_TO_TICKS(1000))) {
+  if (xSemaphoreTake(semaforo, pdMS_TO_TICKS(1000)) == pdTRUE) {
     for (auto it = listaDispositivi.begin(); it != listaDispositivi.end();) {
       if (millis() - it->lastSeen > 5000) {
         delete it->kalman;

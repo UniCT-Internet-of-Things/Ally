@@ -12,7 +12,7 @@ func _ready() -> void:
 		await get_tree().create_timer(2).timeout
 	else:
 		push_error("Unable to connect.")
-		#set_process(false)
+		set_process(false)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -35,5 +35,5 @@ func _process(delta: float) -> void:
 		# The code will be `-1` if the disconnection was not properly notified by the remote peer.
 		var code = socket.get_close_code()
 		print("WebSocket closed with code: %d. Clean: %s" % [code, code != -1])
-		set_process(false)
+		#set_process(false)
 	pass

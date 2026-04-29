@@ -1,0 +1,6 @@
+.vscode
+server/target/*.class
+.idea/
+*.swp
+*.log
+.env

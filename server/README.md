@@ -6,7 +6,7 @@ Questo server rappresenta l'Application Layer del sistema **Ally**, agendo come 
 
 ## Caratteristiche Principali
 
-- Ricezione Dati UDP (Porta 5555): Ricezione rapida e a bassa latenza dei frame JSON dai Gateway IoT tramite datagrammi UDP, ottimizzata per il tracking in tempo reale.
+- Ricezione Dati UDP (Porta 5555): Ricezione rapida e a bassa latenza dei frame JSON dai Gateway tramite datagrammi UDP, ottimizzata per il tracking in tempo reale.
 - Smart Persistence (Upsert): MariaDB utilizza il MAC Address come Chiave Primaria, aggiornando automaticamente i record esistenti per prevenire duplicati.
 - Logica Differenziale: Gestione intelligente dell'"uscita dalla stanza" tramite indici negativi (es. -393 per segnalare l'uscita dalla Stanza 393), con prevenzione integrata delle race-condition.
 - WebSocket in Tempo Reale: Sincronizzazione istantanea (event-driven) tra il server, il Digital Twin 3D (Godot) e la Web Dashboard. Nessun refresh manuale richiesto.
@@ -39,14 +39,14 @@ Questo server rappresenta l'Application Layer del sistema **Ally**, agendo come 
 > > - **Terminale richiesto:** Windows non esegue nativamente i file `.sh`. Per lanciare gli script, **NON** usare CMD o PowerShell. Utilizza esclusivamente **Git Bash** (che hai già nel PC se hai installato Git for Windows).
 > >
 > > - **Utenti XAMPP:** Se lo script `init.sh` non riesce a creare il database, assicurati che il modulo MySQL sia *Startato* nel pannello di XAMPP. 
-> > *Inoltre* , devi aggiungere il percorso di MySQL (solitamente `C:\xampp\mysql\bin`) alle **Variabili d'ambiente** di Windows (nella variabile di sistema `Path`). Ricordati di chiudere e riaprire Git Bash dopo la modifica!
+> > *Inoltre* , devi aggiungere il percorso di MySQL (solitamente `C:\xampp\mysql\bin`) alle **Variabili d'ambiente** di Windows (nella variabile di sistema `Path`). Ricorda di chiudere e riaprire Git Bash dopo la modifica.
 
 ### 🚀 Setup Rapido (Consigliato)
 
-Abbiamo predisposto degli script Bash per automatizzare la configurazione del database e del server.
+Sono stati predisposti degli script Bash per automatizzare la configurazione del database e del server.
 
 > [!NOTE]
-> Lo script `init.sh` va eseguito **solo la prima volta** per configurare l'ambiente. Per accendere il server in tutte le sessioni successive, ti basterà utilizzare `run.sh`.
+> Lo script `init.sh` va eseguito **solo la prima volta** per configurare l'ambiente. Per accendere il server in tutte le sessioni successive, basterà utilizzare `run.sh`.
 
 **1. Assegna i permessi di esecuzione agli script (Solo Linux/macOS):**
 ```
@@ -101,7 +101,7 @@ Naviga nella root del progetto (dove si trova il `pom.xml`) ed esegui:
 ---
 
 ### 📡 Testing Hardware
-Per simulare un Gateway Ally che invia dati via UDP al server, esegui questo comando nel terminale:
+Per simulare un Gateway che invia dati via UDP al server, esegui questo comando nel terminale:
 ```
 echo '{"MAC":"AA:BB:CC:DD:EE:FF", "stanza":393}' | nc -w 1 -u localhost 5555
 ```

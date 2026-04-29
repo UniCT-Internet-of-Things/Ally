@@ -12,7 +12,7 @@ func _ready() -> void:
 		await get_tree().create_timer(2).timeout
 	else:
 		push_error("Unable to connect.")
-		set_process(false)
+		#set_process(false)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

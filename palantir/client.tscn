@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://dqhuwp1occ64e"]
+
+[ext_resource type="Script" uid="uid://ba5wsa3je08fm" path="res://scripts/Client.gd" id="1_uohgo"]
+[ext_resource type="Script" uid="uid://d0y603y0mvyld" path="res://scripts/RoomCreator.gd" id="2_xr2rm"]
+[ext_resource type="Script" uid="uid://dxppqldcsvpao" path="res://scripts/floor_constrains.gd" id="3_yl1qg"]
+[ext_resource type="Script" uid="uid://cyj6f0qsb2ndw" path="res://scripts/cameraBindAndMove.gd" id="4_bk6gh"]
+
+[node name="Client" type="Node3D" unique_id=2141024592]
+script = ExtResource("1_uohgo")
+
+[node name="room manager" type="Node3D" parent="." unique_id=321585952 node_paths=PackedStringArray("roomTree")]
+script = ExtResource("2_xr2rm")
+roomTree = NodePath("")
+
+[node name="floor constrains" type="Node3D" parent="room manager" unique_id=1608515197]
+script = ExtResource("3_yl1qg")
+
+[node name="floor" type="Node3D" parent="room manager/floor constrains" unique_id=724970171]
+
+[node name="ceiling" type="Node3D" parent="room manager/floor constrains" unique_id=269117397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6073527, 0)
+
+[node name="camera plane" type="Node3D" parent="room manager/floor constrains" unique_id=1983041268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22.816814, 0)
+
+[node name="Camera3D" type="Camera3D" parent="room manager/floor constrains/camera plane" unique_id=2083773264]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
+current = true
+script = ExtResource("4_bk6gh")

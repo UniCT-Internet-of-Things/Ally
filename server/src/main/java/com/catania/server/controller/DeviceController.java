@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import com.catania.server.repository.DeviceRepository;
 
-
 @Controller
 @RequestMapping("/")
 public class DeviceController {
@@ -28,18 +27,22 @@ public class DeviceController {
 
     @GetMapping("/home")
     public String home(@RequestParam(required = false) String mac, Model model) {
-        
+
         if (mac != null && !mac.isEmpty()) {
             repository.findByMac(mac).ifPresentOrElse(
-                device -> model.addAttribute("dispositivi", List.of(device)),
-                () -> model.addAttribute("dispositivi", List.of())
-            );
-            
+                    device -> model.addAttribute("dispositivi", List.of(device)),
+                    () -> model.addAttribute("dispositivi", List.of()));
+
             model.addAttribute("searchQuery", mac);
         } else {
             model.addAttribute("dispositivi", repository.findAll());
         }
-        
+
         return "home";
+    }
+
+    @GetMapping("/palantir")
+    public String digitalTwin() {
+        return "palantir_view"; // Questo cercherà il file palantir_view.html in templates
     }
 }

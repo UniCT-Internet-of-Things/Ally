@@ -6,12 +6,15 @@ Questo server rappresenta l'Application Layer del sistema **Ally**, agendo come 
 
 ## Caratteristiche Principali
 
-- Ricezione Dati UDP (Porta 5555): Ricezione rapida e a bassa latenza dei frame JSON dai Gateway tramite datagrammi UDP, ottimizzata per il tracking in tempo reale.
-- Smart Persistence (Upsert): MariaDB utilizza il MAC Address come Chiave Primaria, aggiornando automaticamente i record esistenti per prevenire duplicati.
-- Logica Differenziale: Gestione intelligente dell'"uscita dalla stanza" tramite indici negativi (es. -393 per segnalare l'uscita dalla Stanza 393), con prevenzione integrata delle race-condition.
-- WebSocket in Tempo Reale: Sincronizzazione istantanea (event-driven) tra il server, il Digital Twin 3D (Godot) e la Web Dashboard. Nessun refresh manuale richiesto.
-- API REST: Endpoint dedicati per l'integrazione del sistema e il recupero dei dati.
-- UI Moderna: Dashboard pulita con ricerca filtrata, rilevamento stato online/offline e visualizzazione dinamica.
+- **Ricezione Dati UDP (Porta 5555):** Ricezione rapida e a bassa latenza dei frame JSON dai Gateway tramite datagrammi UDP, ottimizzata per il tracking in tempo reale.
+- **Smart Persistence (Upsert):** MariaDB utilizza il MAC Address come Chiave Primaria, aggiornando automaticamente i record esistenti per prevenire duplicati.
+- **Logica Differenziale:** Gestione intelligente dell'"uscita dalla stanza" tramite indici negativi (es. -393 per segnalare l'uscita dalla Stanza 393), con prevenzione integrata delle race-condition.
+- **WebSocket Dual-Channel:** Gestione intelligente delle connessioni per separare il traffico ed evitare loop di ricaricamento:
+    - `/ws/updates`: Canale dedicato a Godot. Invia la Sincronizzazione dello Stato (posizioni attuali nel DB) e i dati live.
+    - `/ws/dashboard`: Canale dedicato alla UI web. Invia solo notifiche di aggiornamento.
+- **API REST:** Endpoint dedicati per l'integrazione del sistema e il recupero dei dati.
+- **UI Moderna:** Dashboard pulita con ricerca filtrata, rilevamento stato online/offline e visualizzazione dinamica.
+- **Digital Twin 3D (Palantìr):** Visualizzazione tridimensionale live integrata tramite engine Godot (WebGL/WASM), accessibile direttamente dalla dashboard.
 
 
 
@@ -19,15 +22,16 @@ Questo server rappresenta l'Application Layer del sistema **Ally**, agendo come 
 #### Modello Ally a tre livelli:
     1. Perception Layer (Hardware): Tag BLE indossabili.
     2. Edge Layer (Gateway/Ancore): Filtraggio dati (Kalman) e classificazione (Edge AI).
-    3. Application Layer (Spring Boot): Questo server, che gestisce la persistenza a database e la visualizzazione in tempo reale.
+    3. Application Layer (Spring Boot): Questo server, che gestisce la persistenza a database e la distribuzione dei dati verso la Dashboard Web e il Digital Twin 3D.
 
 ## Requisiti Tecnici
 
-- OS: Fedora Linux (Consigliato), macOS, o Windows.
-- Java: Versione 21 (LTS) o superiore.
-- Framework: Spring Boot 4.0.3.
-- Database: MariaDB / MySQL.
-- Build Tool: Maven.
+- **OS:** Fedora Linux (Consigliato), macOS, o Windows.
+- **Java:** Versione 21 (LTS) o superiore.
+- **Framework:** Spring Boot 4.0.3.
+- **Database:** MariaDB / MySQL.
+- **Build Tool:** Maven.
+- **3D Runtime:** Browser con supporto WebAssembly (per la visualizzazione Palantìr).
 
 ---
 
@@ -106,27 +110,27 @@ Per simulare un Gateway che invia dati via UDP al server, esegui questo comando 
 echo '{"MAC":"AA:BB:CC:DD:EE:FF", "stanza":393}' | nc -w 1 -u localhost 5555
 ```
 > [!TIP]
-> Prova a lanciare il comando UDP più volte cambiando il numero della stanza (es. `393`, `-393` per l'uscita). Vedrai la Web Dashboard e il Digital Twin 3D aggiornarsi **istantaneamente** senza dover ricaricare la pagina!
-
+> Prova a lanciare il comando UDP più volte cambiando il numero della stanza. Vedrai la **Web Dashboard** effettuare un refresh della tabella, mentre la **Mappa 3D** (se aperta) sposterà il marker istantaneamente grazie alla sincronizzazione WebSocket dedicata, senza ricaricare la pagina.
 
 ## Endpoint API & WebSocket
 
-| Servizio | Protocollo   | URL                        |
-| :-------- | :------- | :------------------------- |
-| `Web Dashboard` | `HTTP` | `http://localhost:8080/home` |
-| `API JSON (Tutti)` | `REST` | `http://localhost:8080/api/devices` |
-| `API JSON (Singolo)`| `REST` | `http://localhost:8080/api/devices/{MAC}` |
-| `Stream Real-time` | `WebSocket` | `ws://localhost:8080/ws/updates` |
-
-
+| Servizio            | Protocollo | URL                   | Descrizione                              |
+| :------------------ | :--------- | :-------------------- | :--------------------------------------- |
+| **Web Dashboard** | `HTTP`     | `/home`               | Visualizzazione dati tabellare.          |
+| **Mappa 3D** | `HTTP`     | `/palantir`           | Digital Twin 3D (Palantìr).              |
+| **API JSON (Tutti)**| `REST`     | `/api/devices`        | Lista completa dispositivi.              |
+| **API JSON (Singolo)**| `REST` | `/api/devices/{MAC}` | Dettagli e ultimo stato di uno specifico MAC address.             |
+| **WS Full State** | `WS`       | `/ws/updates`         | Sincronizzazione + Live (Usato da Godot).          |
+| **WS Live Only** | `WS`       | `/ws/dashboard`       | Solo notifiche (Usato dalla UI).         |
 
 ## Sicurezza & Integrità
 
-- Anti-SQL Injection: Gestita nativamente tramite Prepared Statements di Spring Data JPA.
-- Protezione XSS: Escaping HTML automatico fornito dai template Thymeleaf.
-- Policy CORS: Abilitata (@CrossOrigin) per consentire l'integrazione fluida con Godot WebAssembly.
-- Integrità Dati: I vincoli di unicità sul MAC address prevengono l'inquinamento del database.
-- Validazione MAC: Filtro Regex integrato nel servizio UDP per scartare pacchetti malformati o corrotti.
+- **Anti-SQL Injection:** Gestita nativamente tramite Prepared Statements di Spring Data JPA.
+- **Protezione XSS:** Escaping HTML automatico fornito dai template Thymeleaf.
+- **Policy CORS:** Abilitata (@CrossOrigin) per consentire l'integrazione fluida con Godot WebAssembly.
+- **Integrità Dati:** I vincoli di unicità sul MAC address prevengono l'inquinamento del database.
+- **Validazione MAC:** Filtro Regex integrato nel servizio UDP per scartare pacchetti malformati o corrotti.
+- **WebSocket Isolation:** Separazione dei canali di comunicazione per ottimizzare il traffico dati e prevenire i loop di ricaricamento delle pagine.
 
 ## Autori
 

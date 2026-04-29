@@ -5,7 +5,7 @@
  */
 
 document.addEventListener('DOMContentLoaded', function() {
-    console.log("Monitoraggio IoT Catania avviato...");
+    console.log("Ally Dashboard avviata correttamente...");
 
     const timeDisplay = document.getElementById('last-refresh-time');
     if (timeDisplay) {
@@ -13,10 +13,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     // Collegamento al WebSocket gestito dal server Spring Boot
-    const socket = new WebSocket('ws://' + window.location.host + '/ws/updates');
+    const socket = new WebSocket('ws://' + window.location.host + '/ws/dashboard');
 
     socket.onopen = function() {
-        console.log("[WS] Connesso! Il browser ora ascolta i pacchetti TCP...");
+        console.log("[WS] Connesso! Ally è in ascolto di pacchetti UDP sulla porta 5555...");
     };
 
     socket.onmessage = function(event) {

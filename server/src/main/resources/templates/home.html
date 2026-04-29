@@ -18,16 +18,22 @@
 
     <nav>
         <div class="nav-content">
-            <!-- Lato Sinistro: Logo Mascherato + Titolo -->
-            <a href="/home"><div class="nav-left">
-                <div class="logo-mask">
-                    <img th:src="@{/assets/logo.png}" alt="Logo IoT">
-                </div>
-                <h1 style="color: aliceblue;">Ally | Dashboard</h1>
-            </div></a>
+            <div class="nav-left" style="display: flex; align-items: center; gap: 20px;">
+                <a href="/home" style="text-decoration: none; display: flex; align-items: center;">
+                    <div class="logo-mask">
+                        <img th:src="@{/assets/logo.png}" alt="Logo IoT">
+                    </div>
+                    <h1 style="color: aliceblue; margin-right: 15px;">Ally | Dashboard</h1>
+                </a>
+                
+                <a href="/palantir" class="btn-nav-link" style="color: #4ade80; text-decoration: none; font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 5px;">
+                    📍 Vista Mappa 3D
+                </a>
+            </div>
 
             <!-- Lato Destro: Blocco impilato (Ricerca sopra, Live sotto) -->
             <div class="nav-right">
+
                 <div class="nav-search">
                     <form action="/home" method="get">
                         <input type="text" name="mac" placeholder="Cerca MAC..." th:value="${searchQuery}">

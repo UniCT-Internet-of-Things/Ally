@@ -1,0 +1,210 @@
+[gd_scene format=3 uid="uid://bpedpvyk6w543"]
+
+[ext_resource type="Script" uid="uid://bftywa0io4ig7" path="res://scripts/tree.gd" id="1_62e2m"]
+[ext_resource type="Script" uid="uid://c3baqgg0iqw6" path="res://scripts/foldable_container.gd" id="2_qtu10"]
+
+[sub_resource type="Theme" id="Theme_8j284"]
+
+[node name="Control" type="Control" unique_id=2063455167]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 1
+theme = SubResource("Theme_8j284")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1051145460]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1358913540]
+layout_mode = 2
+
+[node name="Tree" type="Tree" parent="MarginContainer/VBoxContainer" unique_id=1735629035 node_paths=PackedStringArray("roomNode")]
+clip_contents = false
+custom_minimum_size = Vector2(200, 100)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 3
+enable_drag_unfolding = false
+script = ExtResource("1_62e2m")
+roomNode = NodePath("")
+
+[node name="FoldableContainer" type="FoldableContainer" parent="MarginContainer/VBoxContainer" unique_id=1368471482 node_paths=PackedStringArray("roomNode", "treeNode", "horizontalSize", "verticalSize", "horizontalPos", "verticalPos", "roomLocation")]
+layout_mode = 2
+script = ExtResource("2_qtu10")
+roomNode = NodePath("")
+treeNode = NodePath("../Tree")
+horizontalSize = NodePath("HBoxContainer/MarginContainer/VBoxContainer/HSlider")
+verticalSize = NodePath("HBoxContainer/MarginContainer2/VBoxContainer/HSlider")
+horizontalPos = NodePath("HBoxContainer/MarginContainer3/VBoxContainer/HSlider")
+verticalPos = NodePath("HBoxContainer/MarginContainer4/VBoxContainer/HSlider")
+roomLocation = NodePath("HBoxContainer/MarginContainer5/HBoxContainer/OptionButton")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/FoldableContainer" unique_id=205471999]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1608520928]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer" unique_id=1018393255]
+layout_mode = 2
+
+[node name="text" type="Label" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1031805736]
+layout_mode = 2
+text = "horizontal size"
+
+[node name="HSlider" type="HSlider" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1251265559]
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+step = 0.5
+
+[node name="MarginContainer2" type="MarginContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1838096844]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2" unique_id=1224054886]
+layout_mode = 2
+
+[node name="text" type="Label" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2/VBoxContainer" unique_id=1421558688]
+layout_mode = 2
+text = "vertical size"
+
+[node name="HSlider" type="HSlider" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2/VBoxContainer" unique_id=783688246]
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+max_value = 50.0
+step = 0.5
+
+[node name="MarginContainer3" type="MarginContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1724030212]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3" unique_id=867918338]
+layout_mode = 2
+
+[node name="text" type="Label" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3/VBoxContainer" unique_id=794683512]
+layout_mode = 2
+text = "horizontal position"
+
+[node name="HSlider" type="HSlider" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3/VBoxContainer" unique_id=2051149672]
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+min_value = -100.0
+step = 0.5
+
+[node name="MarginContainer4" type="MarginContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1685153574]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4" unique_id=2091252179]
+layout_mode = 2
+
+[node name="text" type="Label" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4/VBoxContainer" unique_id=1101869841]
+layout_mode = 2
+text = "vertical position"
+
+[node name="HSlider" type="HSlider" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4/VBoxContainer" unique_id=1651299310]
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+min_value = -100.0
+step = 0.5
+
+[node name="MarginContainer5" type="MarginContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=216742599]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5" unique_id=746332162]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5/HBoxContainer" unique_id=2108385238]
+layout_mode = 2
+text = "room location"
+
+[node name="OptionButton" type="OptionButton" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5/HBoxContainer" unique_id=1865896134]
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "ground floor"
+popup/item_0/id = 0
+popup/item_1/text = "first floor"
+popup/item_1/id = 1
+
+[node name="MarginContainer8" type="MarginContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1880199086]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8" unique_id=1408522890]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8/HBoxContainer" unique_id=1646449393]
+layout_mode = 2
+text = "current location"
+
+[node name="OptionButton" type="OptionButton" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8/HBoxContainer" unique_id=1705145763]
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "ground floor"
+popup/item_0/id = 0
+popup/item_1/text = "first floor"
+popup/item_1/id = 1
+
+[node name="MarginContainer6" type="MarginContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1560457999]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="Button" type="Button" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer6" unique_id=1279194622]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "Save"
+
+[node name="MarginContainer7" type="MarginContainer" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=443973461]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="Button" type="Button" parent="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer7" unique_id=1793986526]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "Exit"
+
+[connection signal="item_activated" from="MarginContainer/VBoxContainer/Tree" to="MarginContainer/VBoxContainer/FoldableContainer" method="_on_tree_item_activated"]
+[connection signal="value_changed" from="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer/VBoxContainer/HSlider" to="MarginContainer/VBoxContainer/FoldableContainer" method="_on_h_size_value_changed"]
+[connection signal="value_changed" from="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2/VBoxContainer/HSlider" to="MarginContainer/VBoxContainer/FoldableContainer" method="_on_v_size_value_changed"]
+[connection signal="value_changed" from="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3/VBoxContainer/HSlider" to="MarginContainer/VBoxContainer/FoldableContainer" method="_on_h_pos_value_changed"]
+[connection signal="value_changed" from="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4/VBoxContainer/HSlider" to="MarginContainer/VBoxContainer/FoldableContainer" method="_on_v_pos_value_changed"]
+[connection signal="item_selected" from="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5/HBoxContainer/OptionButton" to="MarginContainer/VBoxContainer/FoldableContainer" method="_on_room_button_item_selected"]
+[connection signal="item_selected" from="MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8/HBoxContainer/OptionButton" to="MarginContainer/VBoxContainer/FoldableContainer" method="_on_level_button_item_selected"]

@@ -1,0 +1,282 @@
+[gd_scene format=3 uid="uid://co265wf8f1fxe"]
+
+[ext_resource type="PackedScene" uid="uid://boref17ue2u1k" path="res://models/ground floor.fbx" id="1_8n34l"]
+[ext_resource type="Script" uid="uid://bk3joyj1rxmt7" path="res://scripts/buildingCheck.gd" id="1_t30ki"]
+[ext_resource type="PackedScene" uid="uid://bmu5rwxfvx1v4" path="res://models/dmi piano sup.fbx" id="2_fwqrl"]
+[ext_resource type="Script" uid="uid://ba5wsa3je08fm" path="res://scripts/Client.gd" id="2_qoy8a"]
+[ext_resource type="Script" uid="uid://d0y603y0mvyld" path="res://scripts/RoomCreator.gd" id="3_fwqrl"]
+[ext_resource type="Script" uid="uid://dxppqldcsvpao" path="res://scripts/floor_constrains.gd" id="4_t30ki"]
+[ext_resource type="Script" uid="uid://cyj6f0qsb2ndw" path="res://scripts/cameraBindAndMove.gd" id="5_1ppn3"]
+[ext_resource type="Script" uid="uid://bftywa0io4ig7" path="res://scripts/tree.gd" id="6_gu7c8"]
+[ext_resource type="Script" uid="uid://c3baqgg0iqw6" path="res://scripts/foldable_container.gd" id="7_xj0rv"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_we6cv"]
+sky_horizon_color = Color(0.46809766, 0.48534766, 0.5093477, 1)
+ground_bottom_color = Color(0, 0.06358659, 0.15694767, 1)
+ground_horizon_color = Color(0.46809766, 0.48534766, 0.5093477, 1)
+energy_multiplier = 1.15
+
+[sub_resource type="Sky" id="Sky_qoy8a"]
+sky_material = SubResource("ProceduralSkyMaterial_we6cv")
+
+[sub_resource type="Environment" id="Environment_qvo8e"]
+background_mode = 2
+sky = SubResource("Sky_qoy8a")
+tonemap_mode = 2
+glow_enabled = true
+
+[sub_resource type="Theme" id="Theme_8j284"]
+
+[node name="edificio" type="Node3D" unique_id=1922624974 node_paths=PackedStringArray("constrainsObj", "groundFloor", "firstFloor")]
+script = ExtResource("1_t30ki")
+constrainsObj = NodePath("Client/room manager/floor constrains")
+groundFloor = NodePath("ground floor")
+firstFloor = NodePath("dmi piano sup")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1556839421]
+environment = SubResource("Environment_qvo8e")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1747357079]
+transform = Transform3D(-0.96726775, -0.2537579, -1.10921095e-08, 0, -4.371139e-08, 1, -0.2537579, 0.96726775, 4.2280615e-08, 0, 0, 0)
+light_energy = 1.041
+light_indirect_energy = 0.47
+light_bake_mode = 1
+shadow_enabled = true
+
+[node name="ground floor" parent="." unique_id=2013563106 instance=ExtResource("1_8n34l")]
+
+[node name="dmi piano sup" parent="." unique_id=547163416 instance=ExtResource("2_fwqrl")]
+transform = Transform3D(8.76, 0, 0, 0, 4.043, 0, 0, 0, 8.735, 3.0021667, 8.924781, -0.5629082)
+
+[node name="Control" type="Control" parent="." unique_id=2063455167]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 1
+theme = SubResource("Theme_8j284")
+
+[node name="MarginContainer" type="MarginContainer" parent="Control" unique_id=1051145460]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/MarginContainer" unique_id=1358913540]
+layout_mode = 2
+
+[node name="Tree" type="Tree" parent="Control/MarginContainer/VBoxContainer" unique_id=1735629035 node_paths=PackedStringArray("roomNode")]
+clip_contents = false
+custom_minimum_size = Vector2(200, 100)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 3
+enable_drag_unfolding = false
+script = ExtResource("6_gu7c8")
+roomNode = NodePath("../../../../Client/room manager")
+
+[node name="FoldableContainer" type="FoldableContainer" parent="Control/MarginContainer/VBoxContainer" unique_id=1368471482 node_paths=PackedStringArray("roomNode", "treeNode", "horizontalSize", "verticalSize", "horizontalPos", "verticalPos", "roomLocation", "currentLocation", "groundFloorMesh", "firstFloorMesh")]
+layout_mode = 2
+script = ExtResource("7_xj0rv")
+roomNode = NodePath("../../../../Client/room manager")
+treeNode = NodePath("../Tree")
+horizontalSize = NodePath("HBoxContainer/MarginContainer/VBoxContainer/HSlider")
+verticalSize = NodePath("HBoxContainer/MarginContainer2/VBoxContainer/HSlider")
+horizontalPos = NodePath("HBoxContainer/MarginContainer3/VBoxContainer/HSlider")
+verticalPos = NodePath("HBoxContainer/MarginContainer4/VBoxContainer/HSlider")
+roomLocation = NodePath("HBoxContainer/MarginContainer5/HBoxContainer/OptionButton")
+currentLocation = NodePath("HBoxContainer/MarginContainer8/HBoxContainer/OptionButton")
+groundFloorMesh = NodePath("../../../../ground floor")
+firstFloorMesh = NodePath("../../../../dmi piano sup")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer" unique_id=205471999]
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1608520928]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer" unique_id=1018393255]
+layout_mode = 2
+
+[node name="text" type="Label" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1031805736]
+layout_mode = 2
+text = "horizontal size"
+
+[node name="HSlider" type="HSlider" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1251265559]
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+step = 0.5
+
+[node name="MarginContainer2" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1838096844]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2" unique_id=1224054886]
+layout_mode = 2
+
+[node name="text" type="Label" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2/VBoxContainer" unique_id=1421558688]
+layout_mode = 2
+text = "vertical size"
+
+[node name="HSlider" type="HSlider" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2/VBoxContainer" unique_id=783688246]
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+max_value = 50.0
+step = 0.5
+
+[node name="MarginContainer3" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1724030212]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3" unique_id=867918338]
+layout_mode = 2
+
+[node name="text" type="Label" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3/VBoxContainer" unique_id=794683512]
+layout_mode = 2
+text = "horizontal position"
+
+[node name="HSlider" type="HSlider" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3/VBoxContainer" unique_id=2051149672]
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+min_value = -100.0
+step = 0.5
+
+[node name="MarginContainer4" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1685153574]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4" unique_id=2091252179]
+layout_mode = 2
+
+[node name="text" type="Label" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4/VBoxContainer" unique_id=1101869841]
+layout_mode = 2
+text = "vertical position"
+
+[node name="HSlider" type="HSlider" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4/VBoxContainer" unique_id=1651299310]
+custom_minimum_size = Vector2(200, 20)
+layout_mode = 2
+min_value = -100.0
+step = 0.5
+
+[node name="MarginContainer5" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=216742599]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5" unique_id=746332162]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5/HBoxContainer" unique_id=2108385238]
+layout_mode = 2
+text = "room location"
+
+[node name="OptionButton" type="OptionButton" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5/HBoxContainer" unique_id=1865896134]
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "ground floor"
+popup/item_0/id = 0
+popup/item_1/text = "first floor"
+popup/item_1/id = 1
+
+[node name="MarginContainer8" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1880199086]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8" unique_id=1408522890]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8/HBoxContainer" unique_id=1646449393]
+layout_mode = 2
+text = "current location"
+
+[node name="OptionButton" type="OptionButton" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8/HBoxContainer" unique_id=1705145763]
+layout_mode = 2
+selected = 0
+item_count = 2
+popup/item_0/text = "ground floor"
+popup/item_0/id = 0
+popup/item_1/text = "first floor"
+popup/item_1/id = 1
+
+[node name="MarginContainer6" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=1560457999]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="Button" type="Button" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer6" unique_id=1279194622]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "Save"
+
+[node name="MarginContainer7" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=443973461]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 20
+
+[node name="Button" type="Button" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer7" unique_id=1793986526]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+text = "Exit"
+
+[node name="Client" type="Node3D" parent="." unique_id=2141024592]
+script = ExtResource("2_qoy8a")
+
+[node name="room manager" type="Node3D" parent="Client" unique_id=321585952 node_paths=PackedStringArray("roomTree", "groundFloorMesh", "firstFloorMesh")]
+script = ExtResource("3_fwqrl")
+roomTree = NodePath("../../Control/MarginContainer/VBoxContainer/Tree")
+groundFloorMesh = NodePath("../../ground floor")
+firstFloorMesh = NodePath("../../dmi piano sup")
+
+[node name="floor constrains" type="Node3D" parent="Client/room manager" unique_id=1608515197]
+script = ExtResource("4_t30ki")
+
+[node name="floor" type="Node3D" parent="Client/room manager/floor constrains" unique_id=724970171]
+
+[node name="ceiling" type="Node3D" parent="Client/room manager/floor constrains" unique_id=269117397]
+
+[node name="camera plane" type="Node3D" parent="Client/room manager/floor constrains" unique_id=1983041268]
+
+[node name="Camera3D" type="Camera3D" parent="Client/room manager/floor constrains/camera plane" unique_id=2083773264]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
+current = true
+script = ExtResource("5_1ppn3")
+
+[connection signal="visibility_changed" from="ground floor" to="." method="_on_ground_floor_visibility_changed"]
+[connection signal="item_activated" from="Control/MarginContainer/VBoxContainer/Tree" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_tree_item_activated"]
+[connection signal="value_changed" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer/VBoxContainer/HSlider" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_h_size_value_changed"]
+[connection signal="value_changed" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2/VBoxContainer/HSlider" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_v_size_value_changed"]
+[connection signal="value_changed" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3/VBoxContainer/HSlider" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_h_pos_value_changed"]
+[connection signal="value_changed" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4/VBoxContainer/HSlider" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_v_pos_value_changed"]
+[connection signal="item_selected" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5/HBoxContainer/OptionButton" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_room_button_item_selected"]
+[connection signal="item_selected" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8/HBoxContainer/OptionButton" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_level_button_item_selected"]
+[connection signal="button_down" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer6/Button" to="Client/room manager" method="_on_save_button_down"]
+[connection signal="button_down" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer7/Button" to="Client/room manager" method="_on_exit_button_down"]

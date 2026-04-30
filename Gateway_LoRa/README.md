@@ -103,7 +103,7 @@ Gestite automaticamente da PlatformIO tramite `platformio.ini`:
 ### 1. Clona o estrai il progetto
 
 ```bash
-git clone <url-repository>
+git clone https://github.com/Marc0-dev/Ally.git
 cd Gateway_LoRa
 ```
 

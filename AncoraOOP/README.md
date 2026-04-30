@@ -79,7 +79,7 @@ Le dipendenze sono gestite automaticamente da PlatformIO tramite `platformio.ini
 ### 1. Clona o estrai il progetto
 
 ```bash
-git clone git@github.com:Marc0-dev/Ally.git
+git clone https://github.com/Marc0-dev/Ally.git
 cd AncoraOOP
 ```
 

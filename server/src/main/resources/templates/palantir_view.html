@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="it" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ally — Mappa 3D</title>
+    <link rel="icon" th:href="@{/assets/logo.png}">
+    <link rel="stylesheet" th:href="@{/assets/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        .map-card { 
+            padding: 0 !important; 
+            overflow: hidden; 
+            height: 82vh; 
+            background: #1a1a1a; 
+            border-radius: 12px;
+            position: relative; /* Necessario per bloccare l'iframe all'interno */
+        }
+
+        iframe { 
+            /* Facciamo credere a Godot di essere su uno schermo al 200% della grandezza reale */
+            width: 200%; 
+            height: 200%; 
+            
+            /* Lo rimpiccioliamo visivamente della metà (1 / 2.0 = 0.5) */
+            transform: scale(0.5); 
+            
+            /* Fondamentale: fissiamo l'origine e lo posizioniamo in modo assoluto */
+            transform-origin: top left;
+            position: absolute;
+            top: 0;
+            left: 0;
+            
+            border: none; 
+            display: block; 
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-content">
+            <div class="nav-left" style="display: flex; align-items: center; gap: 20px;">
+                <a href="/home" style="text-decoration: none; display: flex; align-items: center;">
+                    <div class="logo-mask">
+                        <img th:src="@{/assets/logo.png}" alt="Logo IoT">
+                    </div>
+                    <h1 style="color: aliceblue; margin-right: 15px;">Ally | Mappa 3D</h1>
+                </a>
+                
+                <a href="/home" class="btn-nav-link btn-back">
+                    ⬅ Torna alla Tabella
+                </a>
+            </div>
+
+            <div class="nav-right">
+                <div class="status-indicator">
+                    <span class="dot" style="background-color: #4ade80;"></span>
+                    <span class="status-text">3D Live</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="card map-card">
+            <iframe src="/palantir/Palantìr.html"></iframe>
+        </div>
+    </main>
+
+</body>
+</html>

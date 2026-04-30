@@ -5,7 +5,6 @@ import org.springframework.web.socket.config.annotation.EnableWebSocket;
 import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 
-
 @Configuration
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {
@@ -18,7 +17,9 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-
-        registry.addHandler(handler, "/ws/updates").setAllowedOrigins("*");
+        // Entrambi usano lo stesso handler, ma percorsi diversi
+        registry.addHandler(handler, "/ws/updates").setAllowedOrigins("*"); // Godot
+        registry.addHandler(handler, "/ws/dashboard").setAllowedOrigins("*"); // Dashboard
     }
+
 }

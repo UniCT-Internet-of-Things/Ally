@@ -33,9 +33,12 @@ body {
 
 /* --- NAVIGATION SYSTEM --- */
 nav {
+    height: 80px;
+    display: flex;
+    align-items: center;
     background-color: var(--nav-bg);
     color: white;
-    padding: 0.75rem 0;
+    padding: 0; 
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -43,7 +46,9 @@ nav {
 }
 
 .nav-content {
+    width: 100%;
     max-width: 1200px;
+    height: 100%;
     margin: 0 auto;
     display: flex;
     justify-content: space-between;
@@ -54,8 +59,7 @@ nav {
 .nav-left {
     display: flex;
     align-items: center;
-    gap: 14px;
-    transition: opacity 0.2s;
+    gap: 20px;
 }
 
 .nav-left:hover {
@@ -142,6 +146,40 @@ nav h1 {
     margin-left: 10px;
     font-weight: bold;
     line-height: 1;
+}
+
+.btn-nav-link {
+    background-color: rgba(74, 222, 128, 0.1); /* Verde Ally molto trasparente */
+    color: #4ade80 !important;
+    border: 1px solid #4ade80;
+    padding: 6px 14px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-nav-link:hover {
+    background-color: #4ade80;
+    color: #0f172a !important; /* Testo scuro su sfondo verde */
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(74, 222, 128, 0.3);
+}
+
+.btn-back {
+    color: #94a3b8 !important;
+    border: 1px solid #334155;
+    background: transparent;
+}
+
+.btn-back:hover {
+    background: #334155;
+    color: white !important;
+    border-color: #475569;
 }
 
 /* LIVE STATUS COMPONENT */

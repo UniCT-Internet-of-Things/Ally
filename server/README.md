@@ -132,8 +132,6 @@ echo '{"MAC":"AA:BB:CC:DD:EE:FF", "stanza":393}' | nc -w 1 -u localhost 5555
 - **Validazione MAC:** Filtro Regex integrato nel servizio UDP per scartare pacchetti malformati o corrotti.
 - **WebSocket Isolation:** Separazione dei canali di comunicazione per ottimizzare il traffico dati e prevenire i loop di ricaricamento delle pagine.
 
-## Autori
+---
 
-- [@Gamessmile](https://www.github.com/Gamessmile)
-
-    ##### _Progetto sviluppato per il corso di IoT - Catania 2026_
+*System Architecture, Backend Orchestration, Data Persistence design e schemi architetturali (SVG) a cura di [Santo Alessandro Sciacca](https://www.github.com/Gamessmile).*

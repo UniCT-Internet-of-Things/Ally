@@ -4,11 +4,12 @@ echo "========================================="
 echo " 📡 INIZIALIZZAZIONE AMBIENTE ALLY 📡"
 echo "========================================="
 
-DB_NAME="ally_db"
+echo "--- SETUP DATABASE ---"
+read -p "🗄️  Scegli il nome del database [Default: ally_db]: " DB_NAME
+DB_NAME=${DB_NAME:-ally_db}
 
-read -p "👤 Scegli l'username MariaDB per il server (es. root): " DB_USER
-
-read -sp "🔑 Scegli la password per questo utente (premi Invio per lasciare vuoto): " DB_PASS
+read -p "👤 Scegli l'username MariaDB (es. root): " DB_USER
+read -sp "🔑 Scegli la password per $DB_USER (premi Invio per lasciare vuoto): " DB_PASS
 echo ""
 echo ""
 
@@ -21,19 +22,35 @@ FLUSH PRIVILEGES;
 EOF
 
 echo "⚠️  Per creare il database, serve l'autorizzazione di root di MariaDB."
-echo "👉 Inserisci la password di root (premi Invio se non hai mai impostato una password):"
 mysql -u root -p < setup_db.sql
-
-# Pulizia di sicurezza
 rm setup_db.sql
-echo "✅ Database configurato e credenziali temporanee distrutte."
+echo "✅ Database '$DB_NAME' configurato con successo."
+echo ""
+
+echo "--- SETUP SICUREZZA (HTTPS & SSL) ---"
+echo "Per far funzionare il motore 3D sui dispositivi della rete, il server necessita di un certificato di sicurezza."
+read -p "🏷️  Inserisci il nome del progetto/organizzazione [Default: localhost]: " SSL_ORG
+SSL_ORG=${SSL_ORG:-localhost}
+
+read -sp "🔒 Inserisci una password per il Keystore SSL [Default: password]: " SSL_PASS
+echo ""
+SSL_PASS=${SSL_PASS:-password}
+
+mkdir -p src/main/resources
+echo "⏳ Generazione certificato SSL auto-firmato in corso..."
+keytool -genkeypair -alias ally -keyalg RSA -keysize 2048 -storetype PKCS12 -keystore src/main/resources/ally.p12 -validity 3650 -storepass "$SSL_PASS" -dname "CN=$SSL_ORG, OU=Development, O=$SSL_ORG, L=Localhost, ST=Local, C=IT" > /dev/null 2>&1
+echo "✅ Certificato SSL generato."
+echo ""
 
 echo "⏳ Configurazione di Spring Boot in corso..."
-mkdir -p src/main/resources
 cat <<EOF > src/main/resources/application.properties
-# Configurazione Server
-server.port=8080
+# Configurazione Server (HTTPS abilitato per WASM SharedArrayBuffer)
+server.port=8443
 spring.application.name=ally-server
+server.ssl.key-store=classpath:ally.p12
+server.ssl.key-store-password=$SSL_PASS
+server.ssl.key-store-type=PKCS12
+server.ssl.key-alias=ally
 
 # Connessione MariaDB
 spring.datasource.url=jdbc:mariadb://localhost:3306/$DB_NAME
@@ -48,16 +65,16 @@ spring.jpa.properties.hibernate.format_sql=true
 spring.jpa.database-platform=org.hibernate.dialect.MariaDBDialect
 spring.thymeleaf.cache=false
 EOF
+echo "✅ application.properties aggiornato."
 
 echo "========================================="
 echo " 🎉 INIZIALIZZAZIONE COMPLETATA! 🎉"
 echo "========================================="
 echo "Avvio automatico del server..."
-echo ""
 sleep 2
 
 if [ -f "./run.sh" ]; then
     ./run.sh
 else
-    echo "⚠️ File run.sh non trovato. Avvia il server manualmente con: ./mvnw spring-boot:run"
+    echo "⚠️ File run.sh non trovato. Avvia manualmente con: ./mvnw spring-boot:run"
 fi

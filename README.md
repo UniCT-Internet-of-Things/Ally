@@ -1,5 +1,12 @@
 # 📡 Ally — Sistema IoT di Localizzazione Indoor del Personale
 
+![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)
+![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![GDScript](https://img.shields.io/badge/GDScript-478CBF?style=for-the-badge&logo=godot-engine&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
+![Arduino](https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white)
+![Shell](https://img.shields.io/badge/Shell_Script-4E9A06?style=for-the-badge&logo=gnu-bash&logoColor=white)
 
 Ally è un sistema IoT per la **localizzazione indoor del personale** in ambienti aziendali, industriali o sanitari. Attraverso piccoli tag indossabili e un'architettura distribuita a tre livelli, Ally permette di tracciare in tempo reale la posizione delle persone all'interno di un edificio — in modo discreto, efficiente e scalabile.
 
@@ -17,32 +24,20 @@ Ally è un sistema IoT per la **localizzazione indoor del personale** in ambient
 
 ## Architettura
 
-Il sistema è composto da **quattro elementi fondamentali**:
+Il sistema Ally segue un'architettura distribuita progettata per garantire bassa latenza e scalabilità. L'integrazione tra i layer di percezione, edge e applicazione permette un flusso dati fluido e una gestione efficiente del monitoraggio.
 
-```
-Tag  ──(BLE Advertising)──▶  Ancora  ──(LoRa)──▶  Gateway  ──(UDP/JSON)──▶  Server
-                              Filtro Kalman          Edge AI                  DB + 3D
-```
+<p align="center">
+  <img src="./docs/diagrams/Architettura%20di%20Sistema%20Ally.svg" height="1000">
+</p>
 
-| Componente | Funzione |
-|---|---|
-| **Tag** | Chip indossabile dal dipendente; trasmette periodicamente segnali BLE alle Ancore vicine |
-| **Ancora** | Riceve i segnali BLE, applica il Filtro di Kalman e li invia al Gateway via LoRa |
-| **Gateway** | Classifica la presenza/assenza del Tag tramite Edge AI e invia i dati al Server via UDP |
-| **Server** | Mantiene il database delle posizioni e genera la visualizzazione 3D in tempo reale |
+| Componente | Funzione | Documentazione |
+|---|---|---|
+| **Tag** | Chip indossabile dal dipendente | - |
+| **Ancora** | Riceve segnali BLE, applica Kalman e invia via LoRa | [Documentazione Ancora](./AncoraOOP/README.md) |
+| **Gateway** | Esegue l'Edge AI (TinyML) e invia dati via UDP | [Documentazione Gateway](./Gateway_LoRa/README.md) |
+| **Server** | Gestisce DB, logica di business e visualizzazione 3D | [Documentazione Server](./server/README.md) |
 
-### Architettura a Tre Layer
 
-```
-┌─────────────────────────────────────────────┐
-│  Application Layer  │  Server + DB + 3D      │
-├─────────────────────────────────────────────┤
-│  Edge Layer         │  Ancore + Gateway      │
-│                     │  Filtro Kalman + AI    │
-├─────────────────────────────────────────────┤
-│  Perception Layer   │  Tag BLE               │
-└─────────────────────────────────────────────┘
-```
 
 ---
 
@@ -86,58 +81,75 @@ Stabilizza le letture RSSI tramite un algoritmo ricorsivo che:
 3. Restituisce una distanza stabile anche in presenza di forti fluttuazioni ambientali
 
 ### TinyML + Knowledge Distillation (Gateway)
-Il modello di localizzazione gira direttamente sul Gateway tramite **TensorFlow Lite for Microcontrollers**.
+Il modello di localizzazione viene eseguito direttamente sul Gateway tramite **TensorFlow Lite for Microcontrollers**, ottimizzando le risorse tramite un processo di distillazione della conoscenza:
 
-```
-Teacher Model (grande, offline)
-        │
-        │  Knowledge Distillation
-        ▼
-Student Model (leggero, on-device)
-        │
-        │  Binary Classification
-        ▼
-  Tag dentro/fuori stanza?
-```
+*   **Teacher Model**: Modello complesso addestrato offline per massimizzare l'accuratezza.
+*   **Student Model**: Versione ottimizzata e "distillata" per l'esecuzione on-device.
+*   **Inferenza**: Classificazione binaria per determinare la presenza del Tag nell'area.
 
 **Pipeline del modello Student:**
-- **Input:** vettore RSSI dalle 4 Ancore della stanza
-- **Elaborazione:** analisi della distribuzione della potenza del segnale
-- **Output:** decisione binaria — il Tag si trova *dentro* o *fuori* dalla stanza
+*   **Input**: Vettore RSSI filtrato dalle 4 Ancore della stanza.
+*   **Elaborazione**: Analisi della distribuzione di potenza del segnale.
+*   **Output**: Decisione logica (Dentro/Fuori).
 
 ---
 
 ## Backend
 
-### Stack Tecnologico
-- **Framework:** Java Spring Boot
-- **ORM:** Spring Data JPA
-- **Database:** MariaDB
+Il server rappresenta il punto di orchestrazione centrale del sistema Ally. Gestisce lo stato dei dispositivi tramite una logica di Smart-Upsert, garantendo che ogni pacchetto ricevuto sincronizzi correttamente l'ultima posizione nota senza creare duplicati.
 
-### Pattern Upsert
-```
-Ricezione MAC address
-        │
-        ├── Tag già presente? → Aggiorna posizione + timestamp
-        └── Tag nuovo?        → Crea nuovo record
-```
+<p align="center">
+  <img src="./docs/diagrams/entity_device_database.svg" width="600">
+</p>
+
+**Logica di Processamento:**
+1.  **Ricezione**: Acquisizione del MAC Address tramite UDP.
+2.  **Validazione**: Controllo dell'esistenza del record nel database MariaDB.
+3.  **Azione**: 
+    *   *Update*: Se presente, aggiornamento di posizione e timestamp.
+    *   *Create*: Se nuovo, inizializzazione del record del dispositivo.
+
+## Interfaccia Utente e Visualizzazione
+
+Il sistema Ally offre due modalità di interazione distinte e integrate, progettate per fornire sia una panoramica analitica che una rappresentazione immersiva dei dati.
+
+### Digital Twin 3D (Palantìr)
+*   **Engine & Runtime:** Visualizzazione live sviluppata in **Godot Engine** ed eseguita nativamente nel browser tramite **WebAssembly (WASM)**.
+*   **Funzionalità:** Fornisce una ricostruzione dinamica dell'ambiente, accessibile alla rotta dedicata `/palantir`.
+*   **Sincronizzazione Live:** I marker si muovono istantaneamente sulla mappa grazie allo stream WebSocket `/ws/updates`, che invia sia il "Full State Sync" iniziale che gli aggiornamenti in tempo reale.
+*   **Modellazione:** Ambienti e asset realizzati in **Blender** con l'ausilio di *Archmesh* per una fedele ricostruzione architettonica.
+
+### Web Dashboard
+*   **Monitoraggio Tabellare:** Interfaccia web moderna (rotta `/home`) per la visualizzazione dinamica dei dati: MAC Address, posizione corrente e timestamp.
+*   **Ottimizzazione WebSocket:** Sfrutta il canale `/ws/dashboard` per ricevere notifiche push di refresh, garantendo dati sempre aggiornati senza ricaricare la pagina.
+*   **Gestione Avanzata:** Include strumenti di ricerca filtrata.
 
 ---
 
-## Interfaccia Grafica
+##  Architettura e Flussi di Sistema (Deep Dive)
 
-### Visualizzazione 3D (Godot + Blender)
-- Scene e modelli realizzati in **Blender** con add-on *Archmesh*
-- Comunicazione Server ↔ Godot tramite **WebSocket**
-- Aggiornamento in tempo reale della posizione dei Tag sulla mappa 3D
-- Ogni stanza è un oggetto indipendente con la propria rappresentazione grafica
+Per un'analisi tecnica approfondita del backend, della topologia di rete e della gestione della persistenza dati, è disponibile la documentazione tecnica dedicata con i relativi schemi architetturali:
 
-### Web Dashboard
-- Accessibile via browser, senza dipendenze da Godot
-- Tabella con indirizzi MAC e posizioni correnti
-- Aggiornamento automatico tramite sistema **event-driven basato su WebSocket**
-- Nessun refresh manuale necessario
+👉 **[Consulta la Documentazione Tecnica Avanzata](./docs/README.md)**
 
+*All'interno troverai:*
+*   **Deployment Map:** Topologia fisica e protocolli di trasporto.
+*   **Sequence Diagram:** Ciclo di vita del dato e flussi temporali.
+*   **System Architecture:** Visione d'insieme e interconnessione dei layer Perception, Edge e Application.
+*   **Database Design:** Logica di Smart-Upsert su MariaDB.
+*   **WebSocket Strategy:** Orchestrazione dei canali di streaming real-time.
+
+
+---
+
+## Design Principles
+
+Il sistema Ally è stato architettato seguendo quattro principi cardine:
+- **Low Latency First** — Utilizzo di UDP e inferenza edge per minimizzare i tempi di risposta tra rilevamento fisico e rendering 3D.
+- **State Consistency** — Gestione centralizzata dello stato tramite logica differenziale e pattern Smart-Upsert sul database.
+- **Loose Coupling** — Comunicazione asincrona e disaccoppiata tra i componenti (BLE, LoRa, UDP, WebSocket).
+- **Scalability-Oriented** — Architettura modulare a tre layer, progettata per estendere facilmente il numero di stanze e tag monitorati.
+  
 ---
 
 ## Punti di Forza
@@ -147,12 +159,15 @@ Ricezione MAC address
 -  **Intelligenza distribuita** — il modello AI gira sul Gateway, riducendo latenza e traffico verso il Server
 -  **Doppia interfaccia** — dashboard 3D immersiva + web dashboard testuale
 
+
 ---
 
 ## Team
 
-- Lorenzo Calogero Amico
-- Marco Cunsolo
-- Emiliano Di Fazio
-- Kim Joy Randazzo
-- Santo Alessandro Sciacca
+L'architettura del sistema e l'integrazione tra i layer (Perception, Edge, Application) sono state progettate per garantire una pipeline di dati consistente, a bassa latenza e in tempo reale, dai sensori fisici fino alla visualizzazione finale.
+
+- **Lorenzo Calogero Amico** — Edge Layer (Ancora & Gateway) & Hardware Testing
+- **Marco Cunsolo** — Digital Twin 3D (Godot), BLE Perception & Core Edge Logic
+- **Emiliano Di Fazio** — QA Testing, Research & Project Reporting
+- **Kim Joy Randazzo** — Edge Layer (Ancora & Gateway) & Hardware Testing
+- **Santo Alessandro Sciacca** — System Architecture, Backend Infrastructure & Real-Time Integration

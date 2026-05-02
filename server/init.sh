@@ -42,6 +42,13 @@ keytool -genkeypair -alias ally -keyalg RSA -keysize 2048 -storetype PKCS12 -key
 echo "✅ Certificato SSL generato."
 echo ""
 
+echo "--- SETUP PALANTÌR ADMIN ---"
+echo "Inserisci una password per sbloccare le funzioni di amministratore nella dashboard 3D."
+read -sp "🔑 Password Admin [Default: admin]: " ADMIN_PASS
+echo ""
+ADMIN_PASS=${ADMIN_PASS:-admin}
+echo ""
+
 echo "⏳ Configurazione di Spring Boot in corso..."
 cat <<EOF > src/main/resources/application.properties
 # Configurazione Server (HTTPS abilitato per WASM SharedArrayBuffer)
@@ -64,6 +71,9 @@ spring.jpa.show-sql=false
 spring.jpa.properties.hibernate.format_sql=true
 spring.jpa.database-platform=org.hibernate.dialect.MariaDBDialect
 spring.thymeleaf.cache=false
+
+# Sicurezza Dashboard
+ally.admin.password=$ADMIN_PASS
 EOF
 echo "✅ application.properties aggiornato."
 

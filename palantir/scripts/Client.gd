@@ -1,6 +1,6 @@
 extends Node3D
 
-@export var websocket_url = "://localhost:8443/ws/updates"
+var websocket_url = "://localhost:8443/ws/updates"
 var wssSocket = "wss" + websocket_url
 var wsSocket = "ws" + websocket_url
 var socket = WebSocketPeer.new()
@@ -13,6 +13,10 @@ func _ready() -> void:
 	var url = wssSocket
 	if OS.get_name() == "Web":
 		var is_https = JavaScriptBridge.eval("window.location.protocol === 'https:';")
+		var hostname: String = JavaScriptBridge.eval("window.location.hostname")
+		websocket_url = "://" + hostname + ":8443/ws/updates"
+		wssSocket = "wss" + websocket_url
+		wsSocket = "ws" + websocket_url
 		url = wssSocket if is_https else wsSocket
 	
 	var err = socket.connect_to_url(url)

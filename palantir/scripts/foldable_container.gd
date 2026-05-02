@@ -1,10 +1,10 @@
 extends FoldableContainer
 @export var roomNode: RoomCreator
 @export var treeNode: Tree
-@export var horizontalSize: HSlider
-@export var verticalSize: HSlider
-@export var horizontalPos: HSlider
-@export var verticalPos: HSlider
+@export var horizontalSize: SpinBox
+@export var verticalSize: SpinBox
+@export var horizontalPos: SpinBox
+@export var verticalPos: SpinBox
 @export var roomLocation: OptionButton
 @export var currentLocation: OptionButton
 @export var groundFloorMesh: Node3D

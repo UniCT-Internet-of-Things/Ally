@@ -235,18 +235,6 @@ custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 text = "Save"
 
-[node name="MarginContainer7" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=443973461]
-layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 25
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 20
-
-[node name="Button" type="Button" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer7" unique_id=1793986526]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-text = "Exit"
-
 [node name="Client" type="Node3D" parent="." unique_id=2141024592]
 script = ExtResource("2_qoy8a")
 
@@ -279,4 +267,3 @@ script = ExtResource("5_1ppn3")
 [connection signal="item_selected" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5/HBoxContainer/OptionButton" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_room_button_item_selected"]
 [connection signal="item_selected" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8/HBoxContainer/OptionButton" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_level_button_item_selected"]
 [connection signal="button_down" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer6/Button" to="Client/room manager" method="_on_save_button_down"]
-[connection signal="button_down" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer7/Button" to="Client/room manager" method="_on_exit_button_down"]

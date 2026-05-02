@@ -91,7 +91,3 @@ func _process(delta: float) -> void:
 
 func _on_save_button_down() -> void:
 	serializeAndSave()
-
-
-func _on_exit_button_down() -> void:
-	get_tree().quit()

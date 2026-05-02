@@ -28,9 +28,11 @@ public class AuthController {
         String password = credentials.get("password");
 
         if (authService.verifyPassword(password)) {
+            System.out.println("[AUTH API] Tentativo di login: ACCESSO CONSENTITO");
             String token = authService.generateToken();
             return ResponseEntity.ok(Map.of("token", token));
         } else {
+            System.err.println("[AUTH API] Tentativo di login: ACCESSO NEGATO (Password errata)");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                                  .body(Map.of("error", "Password errata o non fornita"));
         }

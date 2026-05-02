@@ -1,17 +1,30 @@
+class_name Client
 extends Node3D
 
 var websocket_url = "://localhost:8443/ws/updates"
 var wssSocket = "wss" + websocket_url
 var wsSocket = "ws" + websocket_url
 var socket = WebSocketPeer.new()
-var roomManagerRef
-
+var token: String
+@export var roomManagerRef: RoomCreator
+@export var ControlNode: Control
 # Called when the node enters the scene tree for the first time.
+func AdminEvaluation(packet: String) -> void:
+	var json = JSON.new()
+	var error = json.parse(packet)
+	var data_received
+	if error == OK:
+		data_received = json.data
+		if typeof(data_received) == TYPE_DICTIONARY:
+			if(data_received["status"] == "admin_granted"):
+				ControlNode.show()
+			elif(data_received["status"] == "guest"):
+				ControlNode.hide()
 func _ready() -> void:
-	roomManagerRef = $"room manager"
-	
+	ControlNode.hide()
 	var url = wssSocket
 	if OS.get_name() == "Web":
+		token = JavaScriptBridge.eval("window.parent.adminToken")
 		var is_https = JavaScriptBridge.eval("window.location.protocol === 'https:';")
 		var hostname: String = JavaScriptBridge.eval("window.location.hostname")
 		websocket_url = "://" + hostname + ":8443/ws/updates"
@@ -22,7 +35,15 @@ func _ready() -> void:
 	var err = socket.connect_to_url(url)
 	if err == OK:
 		print("Connecting to %s..." % url)
-		await get_tree().create_timer(2).timeout
+		await get_tree().create_timer(4).timeout
+		if(token != null):
+			var toSend = {}
+			toSend["action"] = "authenticate";
+			toSend["token"] = token;
+			socket.poll()
+			var state = socket.get_ready_state()
+			if state == WebSocketPeer.STATE_OPEN:
+				socket.send_text(JSON.stringify(toSend))
 	else:
 		push_error("Unable to connect.")
 		set_process(false)
@@ -37,7 +58,16 @@ func _process(delta: float) -> void:
 			var packet = socket.get_packet()
 			if socket.was_string_packet():
 				var packet_text = packet.get_string_from_utf8()
-				roomManagerRef.readJsonMessage(packet_text)
+				if(packet_text.contains("MAC")):
+					roomManagerRef.readJsonMessage(packet_text)
+				elif(packet_text.contains("status")):
+					AdminEvaluation(packet_text);
+				elif(packet_text.contains("room_update")):
+					var json = JSON.new()
+					var error = json.parse(packet_text)
+					if error == OK:
+						var line = json.data
+						roomManagerRef.readFromServer(line["data"])
 			else:
 				print("< Got binary data from server: %d bytes" % packet.size())
 

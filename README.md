@@ -1,4 +1,4 @@
-# 📡 Ally — Sistema IoT di Localizzazione Indoor del Personale
+# 📡 Ally — Sistema IoT di Localizzazione Indoor
 
 ![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)

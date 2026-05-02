@@ -17,7 +17,6 @@ public class WebSocketConfig implements WebSocketConfigurer {
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        // Entrambi usano lo stesso handler, ma percorsi diversi
         registry.addHandler(handler, "/ws/updates").setAllowedOrigins("*"); // Godot
         registry.addHandler(handler, "/ws/dashboard").setAllowedOrigins("*"); // Dashboard
     }

@@ -43,6 +43,6 @@ public class DeviceController {
 
     @GetMapping("/palantir")
     public String digitalTwin() {
-        return "palantir_view"; // Questo cercherà il file palantir_view.html in templates
+        return "palantir_view";
     }
 }

@@ -1,5 +1,7 @@
 package com.catania.server.config;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,6 +38,10 @@ public class DeviceWebSocketHandler extends TextWebSocketHandler {
         this.roomRepository = roomRepository;
     }
 
+    private String ts() {
+        return "[" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + "]";
+    }
+
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         sessions.add(session);
@@ -45,23 +51,23 @@ public class DeviceWebSocketHandler extends TextWebSocketHandler {
             try {
                 // 1. Invio Storia Dispositivi
                 List<Device> devices = repository.findAll();
-                System.out.println("[WS] Invio storia dispositivi a Godot (" + devices.size() + ")");
+                System.out.println(ts() + " [WSS SYNC] Handshake completato. Invio storico di " + devices.size() + " dispositivi al client Palantir.");
                 for (Device d : devices) {
                     session.sendMessage(new TextMessage(mapper.writeValueAsString(d)));
                 }
 
                 // 2. Invio Storia Stanze
                 List<RoomConfig> rooms = roomRepository.findAll();
-                System.out.println("[WS] Invio configurazione 3D stanze a Godot (" + rooms.size() + ")");
+                System.out.println(ts() + " [WSS SYNC] Invio layout strutturale: " + rooms.size() + " stanze sincronizzate.");
                 for (RoomConfig r : rooms) {
                     String json = mapper.writeValueAsString(Map.of("action", "room_update", "data", r));
                     session.sendMessage(new TextMessage(json));
                 }
             } catch (Exception e) {
-                System.err.println("[WS ERROR] Errore invio iniziale: " + e.getMessage());
+                System.err.println(ts() + " [WSS ERROR] Fallimento nel Full State Sync iniziale: " + e.getMessage());
             }
         } else {
-            System.out.println("[WS] Dashboard collegata su /ws/dashboard (silenziosa)");
+            System.out.println(ts() + " [WSS CONN] Nuovo client Web Dashboard connesso su /ws/dashboard (Modalita' silenziosa)");
         }
     }
 
@@ -77,10 +83,10 @@ public class DeviceWebSocketHandler extends TextWebSocketHandler {
                 String token = (String) data.get("token");
                 if (token != null && authService.validateToken(token)) {
                     adminSessions.add(session);
-                    System.out.println("[WS AUTH] Godot autenticato come ADMIN!");
+                    System.out.println(ts() + " [WSS GATEKEEPER] Privilege Elevation completata: Sessione " + session.getId() + " promossa a ruolo ADMIN.");
                     session.sendMessage(new TextMessage("{\"status\": \"admin_granted\"}"));
                 } else {
-                    System.out.println("[WS AUTH] Autenticazione fallita. Ruolo: GUEST");
+                    System.out.println(ts() + " [WSS GATEKEEPER] Validazione JWT fallita per la sessione " + session.getId() + ". Ruolo assegnato: GUEST.");
                     session.sendMessage(new TextMessage("{\"status\": \"guest\"}"));
                 }
                 return;
@@ -95,17 +101,16 @@ public class DeviceWebSocketHandler extends TextWebSocketHandler {
                         RoomConfig config = new RoomConfig(roomData);
                         roomRepository.save(config);
                         
-                        System.out.println("[WS ADMIN] Room " + config.getEtichetta() + " salvata nel DB.");
-                        
+                        System.out.println(ts() + " [WSS ADMIN] Modifica layout autorizzata. Stanza '" + config.getEtichetta() + "' salvata con successo nel DB.");                        
                         // Sync online client
                         broadcast(Map.of("action", "room_update", "data", config));
                     }
                 } else {
-                    System.err.println("[WS SECURITY] Tentativo di modifica negato: sessione non Admin.");
+                    System.err.println(ts() + " [WSS SECURITY] Pacchetto 'move_room' scartato. La sessione " + session.getId() + " non possiede i privilegi di ADMIN.");
                 }
             }
         } catch (Exception e) {
-            System.err.println("[WS WARNING] Messaggio non valido ignorato: " + e.getMessage());
+            System.err.println(ts() + " [WSS WARN] Payload in ingresso non valido o azione sconosciuta. Ignorato. Causa: " + e.getMessage());
         }
     }
 
@@ -113,7 +118,7 @@ public class DeviceWebSocketHandler extends TextWebSocketHandler {
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         sessions.remove(session);
         adminSessions.remove(session);
-        System.out.println("[WS] Client scollegato.");
+        System.out.println(ts() + " [WSS CONN] Connessione chiusa. Sessione: " + session.getId() + " disconnessa.");
     }
 
     public void broadcast(Object data) {
@@ -125,7 +130,7 @@ public class DeviceWebSocketHandler extends TextWebSocketHandler {
                 }
             }
         } catch (Exception e) {
-            System.err.println("[WS ERROR] Errore broadcast: " + e.getMessage());
+            System.err.println(ts() + " [WSS ERROR] Fallimento durante il broadcast ai client: " + e.getMessage());
         }
     }
 }

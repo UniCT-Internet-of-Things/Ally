@@ -1,5 +1,7 @@
 package com.catania.server.controller;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -23,16 +25,20 @@ public class AuthController {
         this.authService = authService;
     }
 
+    private String ts() {
+        return "[" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + "]";
+    }
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody Map<String, String> credentials) {
         String password = credentials.get("password");
 
         if (authService.verifyPassword(password)) {
-            System.out.println("[AUTH API] Tentativo di login: ACCESSO CONSENTITO");
+            System.out.println(ts() + " [REST API] Autenticazione /api/login: ACCESSO CONSENTITO. Token JWT generato.");
             String token = authService.generateToken();
             return ResponseEntity.ok(Map.of("token", token));
         } else {
-            System.err.println("[AUTH API] Tentativo di login: ACCESSO NEGATO (Password errata)");
+            System.err.println(ts() + " [REST API] Autenticazione /api/login: ACCESSO NEGATO. Credenziali fornite non valide.");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                                  .body(Map.of("error", "Password errata o non fornita"));
         }

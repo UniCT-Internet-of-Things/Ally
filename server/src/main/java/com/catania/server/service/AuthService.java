@@ -1,6 +1,8 @@
 package com.catania.server.service;
 
 import java.security.Key;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +20,10 @@ public class AuthService {
 
     private final Key secretKey = Keys.secretKeyFor(SignatureAlgorithm.HS256);
 
+    private String ts() {
+        return "[" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")) + "]";
+    }
+
     public boolean verifyPassword(String password) {
         if (password == null || password.trim().isEmpty()) {
             return false;
@@ -25,7 +31,7 @@ public class AuthService {
         return adminPassword.equals(password);
     }
 
-    //Token valido per 2h
+    // Token valido per 2h
     public String generateToken() {
         return Jwts.builder()
                 .setSubject("PalantirAdmin")
@@ -40,7 +46,7 @@ public class AuthService {
             Jwts.parserBuilder().setSigningKey(secretKey).build().parseClaimsJws(token);
             return true;
         } catch (Exception e) {
-            System.err.println("[AUTH] Tentativo di accesso con token non valido o scaduto.");
+            System.err.println(ts() + " [AUTH ERROR] Validazione JWT fallita. Token manomesso o scaduto.");
             return false;
         }
     }

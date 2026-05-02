@@ -1,4 +1,4 @@
-# 📡 Ally — Sistema IoT di Localizzazione Indoor del Personale
+# 📡 Ally — Sistema IoT di Localizzazione Indoor
 
 ![C++](https://img.shields.io/badge/C++-00599C?style=for-the-badge&logo=c%2B%2B&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
@@ -8,7 +8,7 @@
 ![Arduino](https://img.shields.io/badge/Arduino-00979D?style=for-the-badge&logo=arduino&logoColor=white)
 ![Shell](https://img.shields.io/badge/Shell_Script-4E9A06?style=for-the-badge&logo=gnu-bash&logoColor=white)
 
-Ally è un sistema IoT per la **localizzazione indoor del personale** in ambienti aziendali, industriali o sanitari. Attraverso piccoli tag indossabili e un'architettura distribuita a tre livelli, Ally permette di tracciare in tempo reale la posizione delle persone all'interno di un edificio — in modo discreto, efficiente e scalabile.
+Ally è un sistema IoT per la **localizzazione indoor** in ambienti aziendali, industriali o sanitari. Attraverso piccoli tag (indossabili dal personale o applicabili a qualsiasi tipo di oggetto, macchinario o asset) e un'architettura distribuita a tre livelli, Ally permette di tracciare in tempo reale la posizione di persone e cose all'interno di un edificio — in modo discreto, efficiente e scalabile.
 
 ---
 
@@ -16,9 +16,10 @@ Ally è un sistema IoT per la **localizzazione indoor del personale** in ambient
 
 | Scenario | Descrizione |
 |---|---|
-| **Safety** | Localizzazione rapida del personale in caso di emergenza (incendio, evacuazione) |
-| **Space Analytics** | Analisi dell'utilizzo degli spazi per ottimizzarne la disposizione |
-| **Accesso e Presenza** | Monitoraggio automatico della presenza in aree riservate |
+| **Safety** | Localizzazione rapida del personale in caso di emergenza (incendio, evacuazione). |
+| **Asset Tracking** | Tracciamento in tempo reale di macchinari, attrezzature mediche, merci o veicoli aziendali. |
+| **Space Analytics** | Analisi dell'utilizzo degli spazi per ottimizzarne la disposizione. |
+| **Accesso e Presenza** | Monitoraggio automatico del transito di persone o oggetti in aree riservate. |
 
 ---
 
@@ -32,7 +33,7 @@ Il sistema Ally segue un'architettura distribuita progettata per garantire bassa
 
 | Componente | Funzione | Documentazione |
 |---|---|---|
-| **Tag** | Chip indossabile dal dipendente | - |
+| **Tag** | Chip indossabile dal personale o applicabile a oggetti/asset | - |
 | **Ancora** | Riceve segnali BLE, applica Kalman e invia via LoRa | [Documentazione Ancora](./AncoraOOP/README.md) |
 | **Gateway** | Esegue l'Edge AI (TinyML) e invia dati via UDP | [Documentazione Gateway](./Gateway_LoRa/README.md) |
 | **Server** | Gestisce DB, logica di business e visualizzazione 3D | [Documentazione Server](./server/README.md) |

@@ -1,3 +1,4 @@
+class_name Drawer
 extends FoldableContainer
 @export var roomNode: RoomCreator
 @export var treeNode: Tree
@@ -9,8 +10,38 @@ extends FoldableContainer
 @export var currentLocation: OptionButton
 @export var groundFloorMesh: Node3D
 @export var firstFloorMesh: Node3D
+
+@export var hSizeT: Label
+@export var vSizeT: Label
+@export var hPosT: Label
+@export var vPosT: Label
+@export var rLocT: Label
+
 var currentRoom = null
 # Called when the node enters the scene tree for the first time.
+func HideControls()->void:
+	horizontalSize.hide()
+	hSizeT.hide()
+	verticalSize.hide()
+	vSizeT.hide()
+	horizontalPos.hide()
+	hPosT.hide()
+	verticalPos.hide()
+	vPosT.hide()
+	roomLocation.hide()
+	rLocT.hide()
+func ShowControls()->void:
+	horizontalSize.show()
+	hSizeT.show()
+	verticalSize.show()
+	vSizeT.show()
+	horizontalPos.show()
+	hPosT.show()
+	verticalPos.show()
+	vPosT.show()
+	roomLocation.show()
+	rLocT.show()
+	pass
 func _ready() -> void:
 	groundFloorMesh.show()
 	firstFloorMesh.hide()

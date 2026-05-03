@@ -7,7 +7,7 @@ var wsSocket = "ws" + websocket_url
 var socket = WebSocketPeer.new()
 var token: String
 @export var roomManagerRef: RoomCreator
-@export var ControlNode: Control
+@export var ControlNode: Drawer
 # Called when the node enters the scene tree for the first time.
 func AdminEvaluation(packet: String) -> void:
 	var json = JSON.new()
@@ -17,11 +17,11 @@ func AdminEvaluation(packet: String) -> void:
 		data_received = json.data
 		if typeof(data_received) == TYPE_DICTIONARY:
 			if(data_received["status"] == "admin_granted"):
-				ControlNode.show()
+				ControlNode.ShowControls()
 			elif(data_received["status"] == "guest"):
-				ControlNode.hide()
+				ControlNode.HideControls()
 func _ready() -> void:
-	ControlNode.hide()
+	ControlNode.HideControls()
 	var url = wssSocket
 	if OS.get_name() == "Web":
 		token = JavaScriptBridge.eval("window.parent.adminToken")

@@ -67,7 +67,8 @@ func _process(delta: float) -> void:
 					var error = json.parse(packet_text)
 					if error == OK:
 						var line = json.data
-						roomManagerRef.readFromServer(line["data"])
+						print(line["data"])
+						roomManagerRef.readFromServer(var_to_str(line["data"]))
 			else:
 				print("< Got binary data from server: %d bytes" % packet.size())
 

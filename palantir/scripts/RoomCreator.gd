@@ -58,26 +58,35 @@ func serializeAndSave()->void:
 		toSave["level"] = roomList[i].getLevel()
 		var toSend = {}
 		toSend["action"] = "move_room"
-		toSend["stanza"] = JSON.stringify(toSave)
+		toSend["data"] = toSave
 		var state = clientInstance.socket.get_ready_state()
 		if state == WebSocketPeer.STATE_OPEN:
 			clientInstance.socket.send_text(JSON.stringify(toSend))
 func readFromServer(line:String)->void:
 	var room = JSON.parse_string(line)
+	print("room: " + room["etichetta"])
 	var pos = Vector3(room["positionX"], room["positionY"], room["positionZ"])
-	var toAdd = Room.newRoom(room["etichetta"], room["scaleX"], room["scaleZ"], pos, room["level"])
+	var found:Room = findItem(room["etichetta"])
+	if(found == null):
+		found = Room.newRoom(room["etichetta"], room["scaleX"], room["scaleZ"], pos, room["level"])
+	else:
+		found.setLevel(room["level"])
+		found.setPos(pos)
+		found.setScaleX(room["scaleX"])
+		found.setScaleZ(room["scaleZ"])
 	if(groundFloorMesh.is_visible_in_tree()):
-		if(toAdd.getLevel() == "piano terra"):
-			toAdd.show()
+		if(found.getLevel() == "piano terra"):
+			found.show()
 		else:
-			toAdd.hide()
+			found.hide()
 	elif (firstFloorMesh.is_visible_in_tree()):
-		if(toAdd.getLevel() == "primo piano"):
-			toAdd.show()
+		if(found.getLevel() == "primo piano"):
+			found.show()
 		else:
-			toAdd.hide()
-	add_child(toAdd)
-	roomList.append(toAdd)
+			found.hide()
+	if(!roomList.has(found)):
+		add_child(found)
+		roomList.append(found)
 	roomTree.update()
 func _ready() -> void:
 	pass

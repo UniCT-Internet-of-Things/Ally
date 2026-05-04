@@ -16,7 +16,7 @@ extends FoldableContainer
 @export var hPosT: Label
 @export var vPosT: Label
 @export var rLocT: Label
-
+@export var saveB: Button
 var currentRoom = null
 # Called when the node enters the scene tree for the first time.
 func HideControls()->void:
@@ -30,6 +30,7 @@ func HideControls()->void:
 	vPosT.hide()
 	roomLocation.hide()
 	rLocT.hide()
+	saveB.hide()
 func ShowControls()->void:
 	horizontalSize.show()
 	hSizeT.show()
@@ -41,7 +42,7 @@ func ShowControls()->void:
 	vPosT.show()
 	roomLocation.show()
 	rLocT.show()
-	pass
+	saveB.show()
 func _ready() -> void:
 	groundFloorMesh.show()
 	firstFloorMesh.hide()

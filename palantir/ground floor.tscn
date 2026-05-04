@@ -81,7 +81,7 @@ enable_drag_unfolding = false
 script = ExtResource("6_gu7c8")
 roomNode = NodePath("../../../../Client/room manager")
 
-[node name="FoldableContainer" type="FoldableContainer" parent="Control/MarginContainer/VBoxContainer" unique_id=1368471482 node_paths=PackedStringArray("roomNode", "treeNode", "horizontalSize", "verticalSize", "horizontalPos", "verticalPos", "roomLocation", "currentLocation", "groundFloorMesh", "firstFloorMesh", "hSizeT", "vSizeT", "hPosT", "vPosT", "rLocT")]
+[node name="FoldableContainer" type="FoldableContainer" parent="Control/MarginContainer/VBoxContainer" unique_id=1368471482 node_paths=PackedStringArray("roomNode", "treeNode", "horizontalSize", "verticalSize", "horizontalPos", "verticalPos", "roomLocation", "currentLocation", "groundFloorMesh", "firstFloorMesh", "hSizeT", "vSizeT", "hPosT", "vPosT", "rLocT", "saveB")]
 layout_mode = 2
 script = ExtResource("7_xj0rv")
 roomNode = NodePath("../../../../Client/room manager")
@@ -99,6 +99,7 @@ vSizeT = NodePath("HBoxContainer/MarginContainer2/VBoxContainer/text")
 hPosT = NodePath("HBoxContainer/MarginContainer3/VBoxContainer/text")
 vPosT = NodePath("HBoxContainer/MarginContainer4/VBoxContainer/text")
 rLocT = NodePath("HBoxContainer/MarginContainer5/HBoxContainer/Label")
+saveB = NodePath("HBoxContainer/MarginContainer6/Button")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer" unique_id=205471999]
 layout_mode = 2

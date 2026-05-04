@@ -2,8 +2,8 @@ class_name RoomCreator
 extends Node3D
 var data_received
 @export var roomTree: Tree
+@export var clientInstance: Client
 var roomList: Array[Room] = []
-const SAVE_FILE = "user://stanze salvate.json"
 @export var groundFloorMesh: Node3D
 @export var firstFloorMesh: Node3D
 func readJsonMessage(toRead) -> void:
@@ -47,7 +47,6 @@ func addRoom(roomName: String, sizeX: float, sizeZ: float, roomPosition: Vector3
 				roomList[i].removeDevice(data_received.MAC)
 	roomTree.update()
 func serializeAndSave()->void:
-	var save_file = FileAccess.open(SAVE_FILE, FileAccess.WRITE)
 	for i in range(roomList.size()):
 		var toSave = {}
 		toSave["etichetta"] = roomList[i].getEtichetta()
@@ -57,33 +56,40 @@ func serializeAndSave()->void:
 		toSave["positionY"] = roomList[i].getPosY()
 		toSave["positionZ"] = roomList[i].getPosZ()
 		toSave["level"] = roomList[i].getLevel()
-		save_file.store_line(JSON.stringify(toSave))
-	save_file.close()
-func readFromSave()->void:
-	var save_file = FileAccess.open(SAVE_FILE, FileAccess.READ)
-	if(save_file == null):
-		return
-	while save_file.get_position() < save_file.get_length():
-		var line = save_file.get_line()
-		var room = JSON.parse_string(line)
-		var pos = Vector3(room["positionX"], room["positionY"], room["positionZ"])
-		var toAdd = Room.newRoom(room["etichetta"], room["scaleX"], room["scaleZ"], pos, room["level"])
-		if(groundFloorMesh.is_visible_in_tree()):
-			if(toAdd.getLevel() == "piano terra"):
-				toAdd.show()
-			else:
-				toAdd.hide()
-		elif (firstFloorMesh.is_visible_in_tree()):
-			if(toAdd.getLevel() == "primo piano"):
-				toAdd.show()
-			else:
-				toAdd.hide()
-		add_child(toAdd)
-		roomList.append(toAdd)
-		roomTree.update()
-	save_file.close()
+		var toSend = {}
+		toSend["action"] = "move_room"
+		toSend["data"] = toSave
+		var state = clientInstance.socket.get_ready_state()
+		if state == WebSocketPeer.STATE_OPEN:
+			clientInstance.socket.send_text(JSON.stringify(toSend))
+func readFromServer(line:String)->void:
+	var room = JSON.parse_string(line)
+	print("room: " + room["etichetta"])
+	var pos = Vector3(room["positionX"], room["positionY"], room["positionZ"])
+	var found:Room = findItem(room["etichetta"])
+	if(found == null):
+		found = Room.newRoom(room["etichetta"], room["scaleX"], room["scaleZ"], pos, room["level"])
+	else:
+		found.setLevel(room["level"])
+		found.setPos(pos)
+		found.setScaleX(room["scaleX"])
+		found.setScaleZ(room["scaleZ"])
+	if(groundFloorMesh.is_visible_in_tree()):
+		if(found.getLevel() == "piano terra"):
+			found.show()
+		else:
+			found.hide()
+	elif (firstFloorMesh.is_visible_in_tree()):
+		if(found.getLevel() == "primo piano"):
+			found.show()
+		else:
+			found.hide()
+	if(!roomList.has(found)):
+		add_child(found)
+		roomList.append(found)
+	roomTree.update()
 func _ready() -> void:
-	readFromSave()
+	pass
 func _process(delta: float) -> void:
 	for i in range(roomList.size()):
 		roomList[i].setPosY($"floor constrains/ceiling".global_position.y)
@@ -91,7 +97,3 @@ func _process(delta: float) -> void:
 
 func _on_save_button_down() -> void:
 	serializeAndSave()
-
-
-func _on_exit_button_down() -> void:
-	get_tree().quit()

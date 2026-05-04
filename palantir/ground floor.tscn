@@ -81,7 +81,7 @@ enable_drag_unfolding = false
 script = ExtResource("6_gu7c8")
 roomNode = NodePath("../../../../Client/room manager")
 
-[node name="FoldableContainer" type="FoldableContainer" parent="Control/MarginContainer/VBoxContainer" unique_id=1368471482 node_paths=PackedStringArray("roomNode", "treeNode", "horizontalSize", "verticalSize", "horizontalPos", "verticalPos", "roomLocation", "currentLocation", "groundFloorMesh", "firstFloorMesh")]
+[node name="FoldableContainer" type="FoldableContainer" parent="Control/MarginContainer/VBoxContainer" unique_id=1368471482 node_paths=PackedStringArray("roomNode", "treeNode", "horizontalSize", "verticalSize", "horizontalPos", "verticalPos", "roomLocation", "currentLocation", "groundFloorMesh", "firstFloorMesh", "hSizeT", "vSizeT", "hPosT", "vPosT", "rLocT", "saveB")]
 layout_mode = 2
 script = ExtResource("7_xj0rv")
 roomNode = NodePath("../../../../Client/room manager")
@@ -94,6 +94,12 @@ roomLocation = NodePath("HBoxContainer/MarginContainer5/HBoxContainer/OptionButt
 currentLocation = NodePath("HBoxContainer/MarginContainer8/HBoxContainer/OptionButton")
 groundFloorMesh = NodePath("../../../../ground floor")
 firstFloorMesh = NodePath("../../../../dmi piano sup")
+hSizeT = NodePath("HBoxContainer/MarginContainer/VBoxContainer/text")
+vSizeT = NodePath("HBoxContainer/MarginContainer2/VBoxContainer/text")
+hPosT = NodePath("HBoxContainer/MarginContainer3/VBoxContainer/text")
+vPosT = NodePath("HBoxContainer/MarginContainer4/VBoxContainer/text")
+rLocT = NodePath("HBoxContainer/MarginContainer5/HBoxContainer/Label")
+saveB = NodePath("HBoxContainer/MarginContainer6/Button")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer" unique_id=205471999]
 layout_mode = 2
@@ -112,7 +118,7 @@ layout_mode = 2
 layout_mode = 2
 text = "horizontal size"
 
-[node name="HSlider" type="HSlider" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1251265559]
+[node name="HSlider" type="SpinBox" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1370104411]
 custom_minimum_size = Vector2(200, 20)
 layout_mode = 2
 step = 0.5
@@ -131,7 +137,7 @@ layout_mode = 2
 layout_mode = 2
 text = "vertical size"
 
-[node name="HSlider" type="HSlider" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2/VBoxContainer" unique_id=783688246]
+[node name="HSlider" type="SpinBox" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer2/VBoxContainer" unique_id=1286353254]
 custom_minimum_size = Vector2(200, 20)
 layout_mode = 2
 max_value = 50.0
@@ -151,7 +157,7 @@ layout_mode = 2
 layout_mode = 2
 text = "horizontal position"
 
-[node name="HSlider" type="HSlider" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3/VBoxContainer" unique_id=2051149672]
+[node name="HSlider" type="SpinBox" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer3/VBoxContainer" unique_id=157438557]
 custom_minimum_size = Vector2(200, 20)
 layout_mode = 2
 min_value = -100.0
@@ -171,7 +177,7 @@ layout_mode = 2
 layout_mode = 2
 text = "vertical position"
 
-[node name="HSlider" type="HSlider" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4/VBoxContainer" unique_id=1651299310]
+[node name="HSlider" type="SpinBox" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer4/VBoxContainer" unique_id=1910365946]
 custom_minimum_size = Vector2(200, 20)
 layout_mode = 2
 min_value = -100.0
@@ -235,24 +241,15 @@ custom_minimum_size = Vector2(70, 0)
 layout_mode = 2
 text = "Save"
 
-[node name="MarginContainer7" type="MarginContainer" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer" unique_id=443973461]
-layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 25
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 20
-
-[node name="Button" type="Button" parent="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer7" unique_id=1793986526]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-text = "Exit"
-
-[node name="Client" type="Node3D" parent="." unique_id=2141024592]
+[node name="Client" type="Node3D" parent="." unique_id=2141024592 node_paths=PackedStringArray("roomManagerRef", "ControlNode")]
 script = ExtResource("2_qoy8a")
+roomManagerRef = NodePath("room manager")
+ControlNode = NodePath("../Control/MarginContainer/VBoxContainer/FoldableContainer")
 
-[node name="room manager" type="Node3D" parent="Client" unique_id=321585952 node_paths=PackedStringArray("roomTree", "groundFloorMesh", "firstFloorMesh")]
+[node name="room manager" type="Node3D" parent="Client" unique_id=321585952 node_paths=PackedStringArray("roomTree", "clientInstance", "groundFloorMesh", "firstFloorMesh")]
 script = ExtResource("3_fwqrl")
 roomTree = NodePath("../../Control/MarginContainer/VBoxContainer/Tree")
+clientInstance = NodePath("..")
 groundFloorMesh = NodePath("../../ground floor")
 firstFloorMesh = NodePath("../../dmi piano sup")
 
@@ -279,4 +276,3 @@ script = ExtResource("5_1ppn3")
 [connection signal="item_selected" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer5/HBoxContainer/OptionButton" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_room_button_item_selected"]
 [connection signal="item_selected" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer8/HBoxContainer/OptionButton" to="Control/MarginContainer/VBoxContainer/FoldableContainer" method="_on_level_button_item_selected"]
 [connection signal="button_down" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer6/Button" to="Client/room manager" method="_on_save_button_down"]
-[connection signal="button_down" from="Control/MarginContainer/VBoxContainer/FoldableContainer/HBoxContainer/MarginContainer7/Button" to="Client/room manager" method="_on_exit_button_down"]

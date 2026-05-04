@@ -4,3 +4,4 @@ server/target/*.class
 *.swp
 *.log
 .env
+server/src/main/resources/ally.p12

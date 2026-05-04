@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ally — Mappa 3D</title>
+    <title>Ally | Palantìr</title>
     <link rel="icon" th:href="@{/assets/logo.png}">
     <link rel="stylesheet" th:href="@{/assets/style.css}">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -14,25 +14,90 @@
             height: 82vh; 
             background: #1a1a1a; 
             border-radius: 12px;
-            position: relative; /* Necessario per bloccare l'iframe all'interno */
+            position: relative;
         }
 
         iframe { 
-            /* Facciamo credere a Godot di essere su uno schermo al 200% della grandezza reale */
             width: 200%; 
             height: 200%; 
-            
-            /* Lo rimpiccioliamo visivamente della metà (1 / 2.0 = 0.5) */
             transform: scale(0.5); 
-            
-            /* Fondamentale: fissiamo l'origine e lo posizioniamo in modo assoluto */
             transform-origin: top left;
             position: absolute;
             top: 0;
             left: 0;
-            
             border: none; 
-            display: block; 
+            display: none;
+        }
+
+        #login-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-width: 10;
+            color: white;
+            backdrop-filter: blur(5px);
+        }
+
+        .login-box {
+            background: #2d2d2d;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .login-btn {
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 10px 0;
+            width: 100%;
+            transition: background 0.2s;
+        }
+        
+        .login-btn.guest { background: #475569; color: white; }
+        .login-btn.guest:hover { background: #64748b; }
+        
+        .login-btn.admin { background: #ef4444; color: white; }
+        .login-btn.admin:hover { background: #dc2626; }
+        
+        .login-btn.submit { background: #4ade80; color: #1a1a1a; }
+        .login-btn.submit:hover { background: #38bdf8; }
+
+        #password-field { display: none; margin-top: 15px; }
+        
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid #555;
+            background: #1a1a1a;
+            color: white;
+            box-sizing: border-box;
+        }
+        
+        .status-msg { font-size: 0.9rem; display: none; margin-top: 10px; font-weight: 600; }
+        .msg-error { color: #f87171; }
+        .msg-success { color: #4ade80; }
+
+        @media (max-width: 768px) {
+            .map-card { height: 75vh; }
+            iframe { 
+                width: 100%; 
+                height: 100%; 
+                transform: none; /* Rimuove lo scale(0.5) su mobile */
+            }
+            .login-box { padding: 25px 15px; width: 95%; }
         }
     </style>
 </head>
@@ -45,14 +110,13 @@
                     <div class="logo-mask">
                         <img th:src="@{/assets/logo.png}" alt="Logo IoT">
                     </div>
-                    <h1 style="color: aliceblue; margin-right: 15px;">Ally | Mappa 3D</h1>
+                    <h1 style="color: aliceblue; margin-right: 15px;">Ally | Palantìr</h1>
                 </a>
                 
                 <a href="/home" class="btn-nav-link btn-back">
                     ⬅ Torna alla Tabella
                 </a>
             </div>
-
             <div class="nav-right">
                 <div class="status-indicator">
                     <span class="dot" style="background-color: #4ade80;"></span>
@@ -64,9 +128,78 @@
 
     <main>
         <div class="card map-card">
-            <iframe src="/palantir/Palantìr.html"></iframe>
+            <div id="login-overlay">
+                <div class="login-box">
+                    <h2>Modalità di Accesso</h2>
+                    <p style="color: #94a3b8; margin-bottom: 25px; font-size: 0.9rem;">Scegli come vuoi visualizzare il Digital Twin.</p>
+                    
+                    <button class="login-btn guest" onclick="startGame(false)">👁️ Entra come Visitatore</button>
+                    <button class="login-btn admin" onclick="showPasswordField()">⚙️ Entra come Admin</button>
+
+                    <div id="password-field">
+                        <input type="password" id="admin-pass" placeholder="Password Amministratore..." onkeypress="handleEnter(event)">
+                        <button class="login-btn submit" onclick="attemptLogin()">Accedi</button>
+                        <p id="status-msg" class="status-msg"></p>
+                    </div>
+                </div>
+            </div>
+
+            <iframe id="godot-frame" allow="cross-origin-isolated"></iframe>
         </div>
     </main>
 
+    <script>
+        window.adminToken = null;
+
+        function showPasswordField() {
+            document.getElementById('password-field').style.display = 'block';
+        }
+
+        function handleEnter(e) {
+            if(e.key === 'Enter') attemptLogin();
+        }
+
+        async function attemptLogin() {
+            const pass = document.getElementById('admin-pass').value;
+            const statusMsg = document.getElementById('status-msg');
+            
+            statusMsg.style.display = 'none';
+            statusMsg.className = 'status-msg';
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: pass })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    window.adminToken = data.token;
+                    
+                    statusMsg.innerText = "Accesso consentito! Avvio in corso...";
+                    statusMsg.classList.add('msg-success');
+                    statusMsg.style.display = 'block';
+                    
+                    setTimeout(() => startGame(true), 1200);
+                } else {
+                    statusMsg.innerText = "Password errata!";
+                    statusMsg.classList.add('msg-error');
+                    statusMsg.style.display = 'block';
+                }
+            } catch (err) {
+                statusMsg.innerText = "Errore di connessione al server.";
+                statusMsg.classList.add('msg-error');
+                statusMsg.style.display = 'block';
+            }
+        }
+
+        function startGame(isAdmin) {
+            document.getElementById('login-overlay').style.display = 'none';
+            const iframe = document.getElementById('godot-frame');
+            iframe.src = "/palantir/Palantìr.html";
+            iframe.style.display = "block";
+        }
+    </script>
 </body>
 </html>

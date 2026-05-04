@@ -18,8 +18,9 @@ public class ServerApplication {
         System.out.println("======================================================");
         System.out.println(" 🚀 SERVER ALLY PRONTO E OPERATIVO! 🚀");
         System.out.println("======================================================");
-        System.out.println(" 🌐 Clicca qui per la Dashboard: http://localhost:8080/home");
-        System.out.println(" ⚙️  API Dati: http://localhost:8080/api/devices");
+        System.out.println(" 🌐 Clicca qui per la Dashboard: https://localhost:8443/home");
+        System.out.println(" 📍 Clicca qui per Palantìr (Visualizzazione live): https://localhost:8443/palantir");
+        System.out.println(" ⚙️  API Dati: https://localhost:8443/api/devices");
         System.out.println("======================================================\n");
 		System.out.println("Premi CTRL+C per fermare il server.\n");
     }

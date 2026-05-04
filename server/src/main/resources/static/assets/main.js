@@ -12,8 +12,8 @@ document.addEventListener('DOMContentLoaded', function() {
         timeDisplay.innerText = 'Sync: ' + new Date().toLocaleTimeString();
     }
 
-    // Collegamento al WebSocket gestito dal server Spring Boot
-    const socket = new WebSocket('ws://' + window.location.host + '/ws/dashboard');
+    const wsProtocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
+    const socket = new WebSocket(wsProtocol + window.location.host + '/ws/dashboard');
 
     socket.onopen = function() {
         console.log("[WS] Connesso! Ally è in ascolto di pacchetti UDP sulla porta 5555...");

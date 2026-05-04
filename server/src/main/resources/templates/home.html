@@ -75,23 +75,23 @@
                     <tbody id="device-table-body">
                         <!-- Iterazione sui dati provenienti dal database -->
                         <tr th:each="d : ${dispositivi}">
-                            <td>
+                            <td data-label="MAC Address">
                                 <span class="mac-address" th:text="${d.mac}"></span>
                             </td>
-                            <td>
+                            <td data-label="Posizione">
                                 <!-- Se la stanza è 0, mostriamo 'Assente' (Logica Differenziale concordata) -->
                                 <span th:if="${d.stanza == 0}" class="stanza-badge" style="background-color: #e2e8f0; color: #64748b;">Assente</span>
                                 
                                 <!-- Se la stanza è > 0, mostriamo l'aula (supporta 3+ cifre) -->
                                 <span th:if="${d.stanza > 0}" class="stanza-badge" th:text="${'Aula ' + d.stanza}"></span>
                             </td>
-                            <td class="time-cell" th:text="${#dates.format(new java.util.Date(d.lastSeen), 'HH:mm:ss')}"></td>
+                            <td data-label="Ultimo Segnale" class="time-cell" th:text="${#dates.format(new java.util.Date(d.lastSeen), 'HH:mm:ss')}"></td>
                         </tr>
                         
                         <!-- Mostrato quando non ci sono dati o il filtro non trova nulla -->
                         <tr th:if="${#lists.isEmpty(dispositivi)}">
-                            <td colspan="3" class="empty-state">
-                                In attesa di segnali dai sensori (Porta 5555 TCP)...
+                            <td colspan="3" class="empty-state" style="text-align: center; padding-left: 15px;">
+                                In attesa di segnali dai sensori (Porta 5555 UDP)...
                             </td>
                         </tr>
                     </tbody>

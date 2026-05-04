@@ -33,16 +33,22 @@ body {
 
 /* --- NAVIGATION SYSTEM --- */
 nav {
-    height: 80px;
+    min-height: 80px;
     display: flex;
     align-items: center;
     background-color: var(--nav-bg);
     color: white;
-    padding: 0; 
+    padding: 10px 0;
     position: sticky;
     top: 0;
     z-index: 1000;
     box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.nav-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
 }
 
 .nav-content {
@@ -342,7 +348,51 @@ tr:hover {
 
 /* RESPONSIVENESS */
 @media (max-width: 768px) {
-    .nav-content { flex-direction: column; gap: 15px; padding: 15px; }
-    .nav-search input { width: 100%; }
-    main { margin: 20px auto; }
+    /* Navbar */
+    .nav-content { flex-direction: column; gap: 15px; padding: 15px; align-items: stretch; }
+    .nav-left { justify-content: space-between; width: 100%; }
+    .nav-right { flex-direction: column; width: 100%; align-items: stretch; }
+    .nav-search form { width: 100%; justify-content: space-between; }
+    .nav-search input { width: 100%; font-size: 1rem; padding: 8px; }
+    .status-indicator { justify-content: center; padding: 10px; }
+
+    /* Main layout */
+    main { margin: 15px auto; padding: 0 15px; }
+    .card-header { flex-direction: column; align-items: flex-start; gap: 10px; padding: 15px; }
+    
+    /* Modern Mobile Table (Trasforma la tabella in Card) */
+    table, thead, tbody, th, td, tr { display: block; }
+    thead tr { position: absolute; top: -9999px; left: -9999px; }
+    tr { 
+        border: 1px solid var(--border-color); 
+        padding: 10px 0; 
+        background: #f8fafc; 
+        border-radius: 8px; 
+        margin-bottom: 15px; 
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05); 
+    }
+    tr:hover { background-color: #f8fafc; }
+    td { 
+        border: none; 
+        position: relative; 
+        padding: 10px 15px 10px 45%; 
+        text-align: right; 
+        display: flex; 
+        justify-content: flex-end; 
+        align-items: center; 
+        min-height: 45px;
+    }
+
+    td::before { 
+        content: attr(data-label); 
+        position: absolute; 
+        left: 15px; 
+        width: 40%; 
+        white-space: nowrap; 
+        text-align: left; 
+        font-weight: 700; 
+        color: var(--text-muted); 
+        font-size: 0.75rem; 
+        text-transform: uppercase; 
+    }
 }

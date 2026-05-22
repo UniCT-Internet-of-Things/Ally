@@ -82,7 +82,7 @@ void setup() {
   SSID = preferences.getString("SSID", "");
   password = preferences.getString("password", "");
   localAddress = preferences.getUChar("localAddress", 0x00);
-
+  conProt = preferences.getInt("conProt", 1);
   preferences.end();
 
   // inserisco una locica per saltare la configurazione se la scheda trova

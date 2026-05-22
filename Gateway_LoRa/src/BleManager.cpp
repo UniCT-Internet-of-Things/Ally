@@ -10,6 +10,7 @@
 #define PORT_UUID "401e36ef-599b-44f8-904a-3550f97af221"
 #define SSID_UUID "a5fa6882-8626-4cf1-a3e1-facbf14e7f81"
 #define PASS_UUID "fb9376ea-ce17-4c4c-9ebf-eb6f1c5256b8"
+#define CONPROT_ID "74a11120-a5e7-49de-801e-d7b305ff2ca2"
 Preferences blePrefs;
 
 class MyCallbacks : public NimBLECharacteristicCallbacks {
@@ -46,6 +47,15 @@ class MyCallbacks : public NimBLECharacteristicCallbacks {
         password = temp;
         blePrefs.putString("password", password);
       }
+      if (pCharacteristic->getUUID().toString() == CONPROT_ID) {
+        /*
+        1:HTTPS
+        2:TCP
+        3:UDP
+        */
+        conProt = temp.toInt();
+        blePrefs.putInt("conProt", conProt);
+      }
       // fine salvataggio preferenze...
       blePrefs.end();
     }
@@ -72,6 +82,9 @@ void setupBLE() {
   NimBLECharacteristic *passwordChar =
       pService->createCharacteristic(PASS_UUID, NIMBLE_PROPERTY::WRITE);
   passwordChar->setCallbacks(new MyCallbacks());
+  NimBLECharacteristic *ConChar =
+      pService->createCharacteristic(CONPROT_ID, NIMBLE_PROPERTY::WRITE);
+  ConChar->setCallbacks(new MyCallbacks());
   pService->start();
   NimBLEAdvertising *pAdvertising = NimBLEDevice::getAdvertising();
   pAdvertising->addServiceUUID(SERVICE_UUID);

@@ -35,7 +35,7 @@ Il sistema Ally segue un'architettura distribuita progettata per garantire bassa
 |---|---|---|
 | **Tag** | Chip indossabile dal personale o applicabile a oggetti/asset | - |
 | **Ancora** | Riceve segnali BLE, applica Kalman e invia via LoRa | [Documentazione Ancora](./AncoraOOP/README.md) |
-| **Gateway** | Esegue l'Edge AI (TinyML) e invia dati via UDP | [Documentazione Gateway](./Gateway_LoRa/README.md) |
+| **Gateway** | Esegue l'Edge AI (TinyML) e trasmette la telemetria al Server (su UDP, TCP o HTTP) | [Documentazione Gateway](./Gateway_LoRa/README.md) |
 | **Server** | Gestisce DB, logica di business e visualizzazione 3D | [Documentazione Server](./server/README.md) |
 
 
@@ -67,9 +67,11 @@ Tutti i nodi del sistema utilizzano l'**Arduino Nano ESP32** con modulo NORA-W10
 - Natura plug & play
 - Superiore resistenza alle interferenze rispetto al Wi-Fi in ambienti industriali
 
-### UDP (Gateway → Server)
-- Bassa latenza rispetto a TCP
-- La perdita occasionale di un pacchetto è accettabile in favore della velocità complessiva
+### Triplo Protocollo di Telemetria (Gateway → Server)
+Il backend espone tre interfacce di rete in parallelo per l'ingestione dati, permettendo al Gateway di adattarsi a qualsiasi restrizione di rete (Protocol Fallback):
+- **UDP (Porta 5555):** Standard di riferimento per l'IoT. Garantisce massima velocità e minima latenza, tollerando l'occasionale perdita di pacchetti.
+- **TCP Socket (Porta 5555):** Flusso persistente che assicura l'affidabilità della consegna (zero packet loss) mantenendo una latenza estremamente ridotta.
+- **HTTP REST (`/api/telemetry`):** Endpoint POST standard, ideale per penetrare firewall aziendali restrittivi che bloccano il traffico socket, o per future integrazioni software di terze parti.
 
 ### HTTPS & WSS (Server ↔ Client Web)
 - Comunicazione cifrata tramite certificati SSL auto-firmati generati on-the-fly.
@@ -109,7 +111,7 @@ Il server rappresenta il punto di orchestrazione centrale del sistema Ally. Gest
 </p>
 
 **Logica di Processamento e Persistenza:**
-1.  **Device Tracking (Smart-Upsert):** Acquisizione del MAC Address tramite UDP. Se il dispositivo è presente, aggiorna posizione e timestamp; se è nuovo, inizializza il record evitando duplicati.
+1.  **Device Tracking (Smart-Upsert):** Acquisizione del MAC Address tramite protocolli paralleli (**UDP, TCP o HTTP POST**). Il sistema centralizza l'input: se il dispositivo è già tracciato, aggiorna posizione e timestamp; se è nuovo, inizializza il record prevenendo duplicati e race condition (grazie al lock ottimistico sul DB).
 2.  **Room Configuration:** Salvataggio delle trasformazioni geometriche (X, Y, Z, Scala) delle stanze del Digital Twin, utilizzando l'etichetta come Primary Key per un legame diretto tra motore grafico e JPA.
 3.  **Privilege Elevation (JWT):** Le modifiche strutturali alla mappa sono protette. Il server accetta comandi di scrittura (come lo spostamento di un'aula) solo da sessioni WebSocket autenticate tramite **JSON Web Token**, declassando di default tutti gli altri utenti a osservatori in sola lettura (Guest).
 
@@ -150,13 +152,15 @@ Per un'analisi tecnica approfondita del backend, della topologia di rete e della
 ## Design Principles
 
 Il sistema Ally è stato architettato seguendo quattro principi cardine:
-- **Low Latency First** — Utilizzo di UDP e inferenza edge per minimizzare i tempi di risposta tra rilevamento fisico e rendering 3D.
+- **Low Latency & Multi-Protocol** — Inferenza edge e supporto nativo simultaneo a UDP, TCP e HTTP per minimizzare i tempi di risposta e aggirare blocchi di rete (Firewall).
 - **State Consistency** — Gestione centralizzata dello stato tramite logica differenziale e pattern Smart-Upsert sul database.
-- **Loose Coupling** — Comunicazione asincrona e disaccoppiata tra i componenti (BLE, LoRa, UDP, WebSocket).
+- **Loose Coupling** — Comunicazione asincrona e disaccoppiata tra i componenti fisici (BLE, LoRa) e i layer di trasporto (Network Layer, WebSocket).
 - **Scalability-Oriented** — Architettura modulare a tre layer, progettata per estendere facilmente il numero di stanze e tag monitorati.
 - **Secure By Design** — Nessuna mutazione di stato persistente consentita senza validazione crittografica (JWT) lato server, con segregazione rigorosa dei ruoli (Guest vs Admin).
   
----
+---- **Low Latency First** — Utilizzo di UDP e inferenza edge per minimizzare i tempi di risposta tra rilevamento fisico e rendering 3D.
+- **State Consistency** — Gestione centralizzata dello stato tramite logica differenziale e pattern Smart-Upsert sul database.
+- **Loose Coupling** — Comunicazione asincrona e disaccoppiata tra i componenti (BLE, LoRa, UDP, WebSocket).
 
 ## Punti di Forza
 

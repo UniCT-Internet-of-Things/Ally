@@ -11,7 +11,7 @@ Il sistema è strutturato su tre domini logico-fisici distinti per garantire sca
 ![Deployment Diagram](./diagrams/Deployment%20Diagram.svg)
 
 *   **Area Operativa (Edge Layer):** I Tag BLE trasmettono dati RSSI alle Ancore. Queste, tramite protocollo **LoRa** (Plug & Play), inviano i pacchetti al Gateway, che esegue l'inferenza TinyML direttamente sull'edge.
-*   **Sala Server (Application Layer):** Il cuore del sistema riceve la telemetria tramite **UDP (Porta 5555)**, ottimizzando l'overhead. Le connessioni client via WebSocket verso la mappa 3D operano di default in modalità **Guest (Sola Lettura)**. Un meccanismo di **Privilege Elevation tramite JWT** assicura che solo gli utenti autenticati come **Admin** possano apportare modifiche strutturali al sistema.
+* **Sala Server (Application Layer):** Il cuore del sistema riceve la telemetria tramite un'interfaccia multi-protocollo (**UDP/TCP su Porta 5555** o **HTTP REST**), garantendo l'ottimizzazione dell'overhead o il superamento di restrizioni firewall tramite *Protocol Fallback*. Le connessioni client via WebSocket verso la mappa 3D operano di default in modalità **Guest (Sola Lettura)**. Un meccanismo di **Privilege Elevation tramite JWT** assicura che solo gli utenti autenticati come **Admin** possano apportare modifiche strutturali al sistema.
 *   **Area di Visualizzazione (Consumer Layer):** La Dashboard Web e il Digital Twin (Palantìr) comunicano esclusivamente tramite canali sicuri (**HTTPS** e **WSS**), condizione necessaria per sfruttare i `SharedArrayBuffer` nei browser moderni e coprire le comunicazioni.
 
 ---
@@ -25,7 +25,7 @@ Il ciclo di vita del sistema non è una semplice *ingestion* lineare, ma un'arch
 1.  **Autenticazione REST:** L'amministratore richiede l'accesso tramite protocollo HTTPS (`/api/login`), ottenendo un Token JWT a 256-bit dal server.
 2.  **WSS Handshake & Sync Iniziale:** All'apertura del socket, il server esegue una `SELECT` su MariaDB e invia a chiunque un *Full State Sync* (storico dispositivi e configurazione stanze). Subito dopo, se l'utente possiede il JWT, lo invia per validare la propria sessione, venendo promosso allo status di **Admin**.
 3.  **Perception & Edge Processing (Loop Hardware Locale):** Il Tag BLE trasmette in broadcast continui pacchetti di advertising contenenti il valore RSSI grezzo. Le Ancore in ascolto catturano il segnale, applicano il filtro di Kalman per stabilizzare la misurazione e trasmettono via **LoRa** il MAC address e l'RSSI normalizzato. Il Gateway riceve questi frame e li accoda in una struttura dati interna (`MACContainer`) pronta per l'analisi.
-4.  **Data Ingestion & State Broadcast (Loop Application):** Ogni 20 secondi, il Gateway esegue la rete neurale (TinyML) sui dati in coda per inferire la presenza nelle stanze e invia l'output al server via UDP. Il server salva lo stato aggiornato del dipendente (Smart-Upsert su MariaDB) e trasmette in broadcast le nuove coordinate a tutti i client in ascolto (Guest e Admin).
+4.  **Data Ingestion & State Broadcast (Loop Application):** Ogni 20 secondi, il Gateway esegue la rete neurale (TinyML) sui dati in coda per inferire la presenza nelle stanze e invia l'output al server sfruttando il protocollo di rete più idoneo (**UDP, TCP o HTTP**). Il server centralizza l'input asincrono, salva lo stato aggiornato del dispositivo (Smart-Upsert su MariaDB) e trasmette in broadcast le nuove coordinate a tutti i client in ascolto (Guest e Admin).
 5.  **Secure Map Orchestration (Admin Loop):** Se un utente tenta di modificare il layout 3D, il client invia un comando asincrono `move_room`. Il server agisce da *Gatekeeper*: verifica se la sessione corrente appartiene al pool degli Admin validati tramite JWT. In caso affermativo, esegue l'Upsert della stanza su DB e invia un broadcast globale per aggiornare tutte le mappe connesse; in caso contrario, il pacchetto viene scartato per motivi di sicurezza.
 
 ---
@@ -46,7 +46,7 @@ La persistenza è stata ingegnerizzata per mantenere la coerenza assoluta tra i 
 
 ![Entity Device Database](./diagrams/entity_device_database.svg)
 
-*   **Entità Dispositivi (`Device`):** L'indirizzo MAC funge da chiave primaria. La logica di *Smart-Upsert* gestisce i pacchetti UDP in entrata: se il MAC è già censito, aggiorna la stanza e il timestamp; in caso contrario, crea un nuovo record.
+* **Entità Dispositivi (`Device`):** L'indirizzo MAC funge da chiave primaria. La logica di *Smart-Upsert* gestisce i payload telemetrici in entrata indipendentemente dall'interfaccia di trasporto (UDP/TCP/HTTP): se il MAC è già censito, aggiorna la stanza e il timestamp; in caso contrario, crea un nuovo record neutralizzando nativamente potenziali *race condition*.
 *   **Entità Spaziali (`RoomConfig`):** Memorizza le trasformazioni geometriche (Posizione e Scala) del Digital Twin, utilizzando l'Etichetta della stanza come Primary Key. Questo permette un salvataggio chirurgico e istantaneo delle configurazioni stabilite dall'Admin.
 
 ---
@@ -76,8 +76,7 @@ L'infrastruttura di Ally è stata progettata per garantire un deployment rapido,
 *   **Application Server:** Java Spring Boot.
 *   **Database:** MariaDB con Spring Data JPA.
 *   **Security:** JSON Web Token (JWT) per Privilege Elevation, SSL/TLS (HTTPS, WSS).
-*   **Inbound Network:** UDP, LoRa, BLE.
-
+* **Inbound Network:** Multi-protocollo (UDP, TCP, HTTP REST), LoRa, BLE.
 ---
 
 *System Architecture, Backend Orchestration, Security Design e schemi architetturali a cura di [Santo Alessandro Sciacca](https://www.github.com/Gamessmile).*

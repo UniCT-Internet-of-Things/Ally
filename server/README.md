@@ -6,7 +6,7 @@ Questo server rappresenta l'Application Layer del sistema **Ally**, agendo come 
 
 ## Caratteristiche Principali
 
-- **Ricezione Dati UDP (Porta 5555):** Ricezione rapida e a bassa latenza dei frame JSON dai Gateway tramite datagrammi UDP, ottimizzata per il tracking in tempo reale.
+- **Ingestione Dati Multi-Protocollo (UDP/TCP/HTTP):** Supporto simultaneo alla ricezione dei frame JSON tramite datagrammi UDP (porta 5555), socket TCP stream (porta 5555) ed endpoint REST HTTP POST (`/api/telemetry`), garantendo massima flessibilità, resilienza e tolleranza ai blocchi di rete.
 - **Smart Persistence (Upsert):** MariaDB utilizza chiavi primarie intelligenti (MAC Address per i Tag, Etichetta per le stanze) per aggiornare automaticamente i record e prevenire duplicati, mantenendo coerente il Digital Twin.
 - **Logica Differenziale:** Gestione intelligente dell'"uscita dalla stanza" tramite indici negativi (es. -393 per segnalare l'uscita dalla Stanza 393), con prevenzione integrata delle race-condition.
 - **Sicurezza JWT e Ruoli (Admin/Guest):** Autenticazione tramite JSON Web Token (JWT) per proteggere le operazioni critiche. Gli utenti Guest visualizzano la mappa in sola lettura, mentre gli Admin possono alterare la disposizione spaziale.
@@ -105,13 +105,25 @@ Naviga nella root del progetto (dove si trova il `pom.xml`) ed esegui:
 ---
 
 ### 📡 Testing Hardware
-Per simulare un Gateway che invia dati via UDP al server, esegui questo comando nel terminale:
-```
-echo '{"MAC":"AA:BB:CC:DD:EE:FF", "stanza":393}' | nc -w 1 -u localhost 5555
-```
-> [!TIP]
-> Prova a lanciare il comando UDP più volte cambiando il numero della stanza. Vedrai la **Web Dashboard** effettuare un refresh della tabella, mentre la **Mappa 3D** (se aperta) sposterà il marker istantaneamente grazie alla sincronizzazione WebSocket dedicata, senza ricaricare la pagina.
+Per simulare un Gateway che invia dati al server, puoi testare i tre protocolli supportati direttamente dal terminale:
 
+**Opzione A: Test tramite HTTP POST (REST API)**
+```
+curl -X POST -H "Content-Type: application/json" -d '{"mac":"AA:BB:CC:DD:EE:FF", "stanza":393}' https://localhost:8443/api/telemetry -k
+```
+
+**Opzione B: Test tramite TCP Socket**
+```
+echo '{"mac":"AA:BB:CC:DD:EE:FF", "stanza":393}' | nc -w 1 localhost 5555 
+```
+
+**Opzione C: Test tramite UDP Datagram**
+```
+echo '{"mac":"AA:BB:CC:DD:EE:FF", "stanza":393}' | nc -w 1 -u localhost 5555
+```
+
+> [!TIP]
+> Prova a lanciare uno dei comandi di test più volte cambiando il numero della stanza o il MAC. Vedrai la **Web Dashboard** effettuare un refresh della tabella, mentre la **Mappa 3D** (se aperta) sposterà il marker istantaneamente grazie alla sincronizzazione WebSocket dedicata, senza ricaricare la pagina.
 ## Endpoint API & WebSocket
 
 | Servizio            | Protocollo | URL                   | Descrizione                              |
@@ -119,6 +131,7 @@ echo '{"MAC":"AA:BB:CC:DD:EE:FF", "stanza":393}' | nc -w 1 -u localhost 5555
 | **Web Dashboard**   | `HTTPS`    | `/home`               | Visualizzazione dati tabellare.          |
 | **Mappa 3D**        | `HTTPS`    | `/palantir`           | Digital Twin 3D (Palantìr).              |
 | **Autenticazione**  | `REST`     | `/api/login`          | (POST) Rilascia Token JWT per Admin.     |
+| **Inbound Telemetry** | `REST`     | `/api/telemetry`      | (POST) Ricezione dati telemetria da Gateway. |
 | **API JSON (Tutti)**| `REST`     | `/api/devices`        | Lista completa dispositivi.              |
 | **API JSON (Singolo)**| `REST`   | `/api/devices/{MAC}`  | Dettagli e ultimo stato di un MAC.       |
 | **WSS Full State**  | `WSS`      | `/ws/updates`         | Sync + Live (Godot) e Scrittura Admin.   |
@@ -134,10 +147,10 @@ L'infrastruttura di Ally è stata blindata implementando pattern di sicurezza, r
 - **Role-Based Access Control (JWT):** Implementazione di un sistema di Privilege Elevation. L'accesso base ai socket garantisce solo lo status di *Guest* (Sola Lettura). Per inviare payload distruttivi o di scrittura (come il comando `move_room`), il client deve validare la sessione trasmettendo un JSON Web Token a 256-bit firmato dal server (`AuthService`).
 
 ### 🛡️ Protezione Dati e Concorrenza
-- **Thread-Safe WebSocket Pooling:** Le sessioni WebSocket attive (sia Guest che Admin) sono gestite tramite `CopyOnWriteArraySet`. Questa struttura dati concorrente previene nativamente le `ConcurrentModificationException` durante i cicli di broadcast intensivi scaturiti dai pacchetti UDP ad alta frequenza.
+- **Thread-Safe WebSocket Pooling:** Le sessioni WebSocket attive (sia Guest che Admin) sono gestite tramite `CopyOnWriteArraySet`. Questa struttura dati concorrente previene nativamente le `ConcurrentModificationException` durante i cicli di broadcast intensivi scaturiti dai flussi di telemetria ad alta frequenza.
 - **Anti-SQL Injection & XSS:** Sanificazione totale degli input garantita dall'utilizzo esclusivo di Prepared Statements (Spring Data JPA) per le query al database MariaDB, ed escaping HTML automatico gestito dai template Thymeleaf per la renderizzazione della Dashboard.
 - **Drop Policy dei Pacchetti:** Il dispatcher WebSocket funge da "ghigliottina": qualsiasi payload JSON formattato in modo errato o sprovvisto dei permessi JWT necessari viene droppato silenziosamente, stampando un alert lato server e impedendo compromissioni dello stato applicativo.
-- **Validazione MAC (Regex):** Il listener UDP scarta preventivamente qualsiasi datagramma il cui campo MAC Address non rispetti lo standard hardware IEEE 802, prevenendo l'inquinamento del database con dati "sporchi".
+- **Validazione MAC (Regex):** I moduli di ricezione (REST, TCP e UDP) scartano preventivamente qualsiasi frame il cui campo MAC Address non rispetti lo standard hardware IEEE 802, prevenendo l'inquinamento del database con dati "sporchi".
 
 ---
 

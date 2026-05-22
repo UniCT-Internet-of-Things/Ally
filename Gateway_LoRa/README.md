@@ -1,22 +1,39 @@
 # Gateway LoRa
 
-Gateway centrale per il sistema di **localizzazione indoor BLE/LoRa**. Riceve i pacchetti LoRa inviati dalle ancore AncoraOOP, aggrega i valori RSSI per tag BLE e stanza, inferisce la posizione tramite una **rete neurale TensorFlow Lite** embedded e notifica un server remoto via **UDP/JSON**.
+Gateway centrale per il sistema di **localizzazione indoor BLE/LoRa**. Riceve i pacchetti LoRa inviati dalle ancore AncoraOOP, aggrega i valori RSSI per tag BLE e stanza, inferisce la posizione tramite una **rete neurale TensorFlow Lite** embedded e notifica un server remoto via **HTTPS, TCP o UDP in formato JSON**.
 
 ---
 
 ## Indice
 
-- [Architettura](#architettura)
-- [Hardware richiesto](#hardware-richiesto)
-- [Dipendenze software](#dipendenze-software)
-- [Installazione con PlatformIO](#installazione-con-platformio)
-- [Configurazione iniziale](#configurazione-iniziale)
-- [Modalità operative](#modalità-operative)
-- [Inferenza con rete neurale](#inferenza-con-rete-neurale)
-- [Formato dei messaggi UDP](#formato-dei-messaggi-udp)
-- [Raccolta dati CSV](#raccolta-dati-csv)
-- [Reset e riconfigurazione](#reset-e-riconfigurazione)
-- [Struttura del progetto](#struttura-del-progetto)
+- [Gateway LoRa](#gateway-lora)
+  - [Indice](#indice)
+  - [Architettura](#architettura)
+  - [Hardware richiesto](#hardware-richiesto)
+  - [Dipendenze software](#dipendenze-software)
+  - [Installazione con PlatformIO](#installazione-con-platformio)
+    - [Prerequisiti](#prerequisiti)
+    - [1. Clona o estrai il progetto](#1-clona-o-estrai-il-progetto)
+    - [2. Apri in VS Code](#2-apri-in-vs-code)
+    - [3. Compila il firmware](#3-compila-il-firmware)
+    - [4. Carica sul dispositivo](#4-carica-sul-dispositivo)
+    - [5. Apri il monitor seriale](#5-apri-il-monitor-seriale)
+  - [Configurazione iniziale](#configurazione-iniziale)
+    - [Caratteristiche GATT da scrivere](#caratteristiche-gatt-da-scrivere)
+      - [Scelta Protocollo comunicazione](#scelta-protocollo-comunicazione)
+    - [Avvio in modalità MESSAGGIO](#avvio-in-modalità-messaggio)
+  - [Modalità operative](#modalità-operative)
+    - [`CONFIGURAZIONE`](#configurazione)
+    - [`MESSAGGIO`](#messaggio)
+  - [Inferenza con rete neurale](#inferenza-con-rete-neurale)
+    - [Parametri del modello](#parametri-del-modello)
+    - [Comportamento](#comportamento)
+  - [Formato dei messaggi](#formato-dei-messaggi)
+  - [Reset e riconfigurazione](#reset-e-riconfigurazione)
+    - [Da modalità `CONFIGURAZIONE`](#da-modalità-configurazione)
+    - [Da modalità `MESSAGGIO`](#da-modalità-messaggio)
+  - [Struttura del progetto](#struttura-del-progetto)
+  - [Relazione con il progetto AncoraOOP](#relazione-con-il-progetto-ancoraoop)
 
 ---
 
@@ -27,9 +44,9 @@ Gateway centrale per il sistema di **localizzazione indoor BLE/LoRa**. Riceve i 
 │                      Arduino Nano ESP32 (Gateway)               │
 │                                                                 │
 │  ┌──────────────┐    ISR/Queue    ┌──────────────────────────┐  │
-│  │ LoraManager  │ ─────────────► │  createInstances (Task)  │  │
-│  │ onReceive()  │  loraMessage   │  writeOnVector()         │  │
-│  │ CRC check    │                └────────────┬─────────────┘  │
+│  │ LoraManager  │ ─────────────► │  createInstances (Task)  │   │
+│  │ onReceive()  │  loraMessage   │  writeOnVector()         │   │
+│  │ CRC check    │                └────────────┬─────────────┘   │
 │  └──────────────┘                             │                 │
 │                                               ▼                 │
 │  ┌──────────────┐               ┌─────────────────────────┐     │
@@ -45,7 +62,8 @@ Gateway centrale per il sistema di **localizzazione indoor BLE/LoRa**. Riceve i 
 │                                  │  input:  rssi[4]      │      │
 │                                  │  output: prob ∈ [0,1] │      │
 │                                  └───────────┬───────────┘      │
-│                                              │ UDP/JSON          │
+│                                              │ UDP/ TCP / HTTP  |
+                                               |        JSON      │
 └──────────────────────────────────────────────┼──────────────────┘
                                                ▼
                                     ┌─────────────────────┐
@@ -69,7 +87,7 @@ Gateway centrale per il sistema di **localizzazione indoor BLE/LoRa**. Riceve i 
 | **Board** | Arduino Nano ESP32 |
 | **Modulo LoRa** | Integrato nella IoTBoard (SPI) |
 | **Display** | OLED SSD1306 I²C (128×64) |
-| **Rete Wi-Fi** | Necessaria per l'invio UDP al server |
+| **Rete Wi-Fi** | Necessaria per l'invio HTTPS/TCP/UDP al server |
 
 > Il gateway usa la libreria [IoTBoard-Library](https://github.com/UniCT-Internet-of-Things/IoTBoard-Library) dell'Università di Catania.
 
@@ -156,10 +174,19 @@ La configurazione avviene **via Bluetooth** usando qualsiasi app BLE ad esempio 
 | Caratteristica | UUID | Tipo | Descrizione |
 |---|---|---|---|
 | **ID Gateway** | `beb5483e-...` | `uint8` | Indirizzo LoRa del gateway (es. `10`) |
-| **Server IP** | `3e41a86c-...` | `string` | IP del server UDP (es. `192.168.1.100`) |
-| **Port** | `401e36ef-...` | `int` | Porta UDP del server (il valore di default è 5555) |
+| **Server IP** | `3e41a86c-...` | `string` | IP del server (es. `192.168.1.100`) |
+| **Port** | `401e36ef-...` | `int` | Porta del server (Verificare tabella sottostante) |
 | **SSID** | `a5fa6882-...` | `string` | Nome rete Wi-Fi |
 | **Password** | `fb9376ea-...` | `string` | Password rete Wi-Fi |
+| **Protocollo** | `74a11120-...` | `int` | Scelta Protocollo Comunicazione |
+
+#### Scelta Protocollo comunicazione
+
+| Valore | Descrizione | Porta |
+|---|---|---|
+|1|HTTPS|8443|
+|2|TCP|5555|
+|3|UDP|5555|
 
 I valori vengono salvati nella **NVS** (Non-Volatile Storage) dell'ESP32. Al riavvio successivo la configurazione verrà caricata automaticamente.
 
@@ -182,7 +209,7 @@ Il gateway ha due stati principali:
 - Display: `GATEWAY / MOD: ASCOLTO`
 - BLE spento, Wi-Fi connesso
 - LoRa in ascolto continuo (callback ISR `onLoraReceive`)
-- Ogni **20 secondi**: inferenza NN su tutti i dispositivi tracciati + invio UDP
+- Ogni **20 secondi**: inferenza NN su tutti i dispositivi tracciati + invio HTTPS/TCP/UDP
 
 ---
 
@@ -210,9 +237,9 @@ I tag non aggiornati da più di **5 secondi** (`TIMEOUT`) vengono rimossi dalla 
 
 ---
 
-## Formato dei messaggi UDP
+## Formato dei messaggi
 
-Il gateway invia pacchetti UDP in formato JSON al server configurato:
+Il gateway invia pacchetti HTTPS/UDP/TCP in formato JSON al server configurato:
 
 ```json
 { "MAC": "aa:bb:cc:dd:ee:ff", "stanza": 3 }
@@ -221,7 +248,7 @@ Il gateway invia pacchetti UDP in formato JSON al server configurato:
 - `stanza` **positivo** → tag rilevato nella stanza indicata
 - `stanza` **negativo** → tag uscito dalla stanza (es. `-3`)
 
-Il server deve essere in ascolto sulla porta UDP configurata durante il setup.
+Il server deve essere in ascolto sulla porta configurata durante il setup.
 
 ---
 
@@ -241,7 +268,7 @@ Premi **BTN1**: le preferenze NVS vengono cancellate e il dispositivo si riavvia
 Gateway_LoRa/
 ├── include/
 │   ├── BleManager.h       # Interfaccia setup/stop BLE
-│   ├── Client.h           # Variabili globali Wi-Fi/UDP e prototipi
+│   ├── Client.h           # Variabili globali Wi-Fi, multi-protocollo e prototipi
 │   ├── LoraManager.h      # Strutture dati LoRa, variabili globali condivise
 │   ├── MACContainer.h     # Struttura dati per tag BLE (MAC → stanze → RSSI)
 │   ├── NNManager.h        # Wrapper TFLite (setup, inferenza, pulizia)
@@ -249,7 +276,7 @@ Gateway_LoRa/
 ├── src/
 │   ├── main.cpp           # Entry point: macchina a stati, gestione pulsanti
 │   ├── BleManager.cpp     # Server GATT NimBLE per configurazione
-│   ├── Client.cpp         # Connessione Wi-Fi e invio pacchetti UDP/JSON
+│   ├── Client.cpp         # Connessione Wi-Fi e invio JSON via HTTPS/TCP/UDP
 │   ├── LoraManager.cpp    # ISR ricezione LoRa, coda messaggi, aggregazione RSSI
 │   ├── MACContainer.cpp   # Gestione lista stanze per ogni dispositivo BLE
 │   └── NNManager.cpp      # Ciclo di inferenza e pulizia dispositivi scaduti
@@ -269,5 +296,5 @@ Questo gateway è progettato per lavorare in coppia con il firmware **[AncoraOOP
 | **Ruolo** | Scansiona tag BLE, misura RSSI | Riceve dati, inferisce posizione |
 | **Trasmissione** | Invia pacchetti LoRa | Riceve pacchetti LoRa |
 | **Configurazione** | Seriale (address, destination, room) | BLE GATT (IP, porta, SSID, ID) |
-| **Output** | Pacchetto LoRa (MAC + RSSI norm.) | JSON UDP al server |
+| **Output** | Pacchetto LoRa (MAC + RSSI norm.) | JSON HTTPS/TCP/UDP al server |
 | **NN** | — | TFLite embedded |
